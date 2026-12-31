@@ -161,7 +161,7 @@ describe("Phase 8B studio-grade components", () => {
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
 
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(new Blob(["%PDF-1.4"], { type: "application/pdf" }), {
+      new Response(new TextEncoder().encode("%PDF-1.4"), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",

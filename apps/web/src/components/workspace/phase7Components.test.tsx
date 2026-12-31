@@ -124,7 +124,7 @@ describe("Phase 7 WorkspaceSidebar & ExportMenu", () => {
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
 
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(new Blob(["%PDF-1.4 test"], { type: "application/pdf" }), {
+      new Response(new TextEncoder().encode("%PDF-1.4 test"), {
         status: 200,
         headers: {
           "Content-Type": "application/pdf",
