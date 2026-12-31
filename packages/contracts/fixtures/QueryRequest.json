@@ -1,0 +1,47 @@
+{
+  "contract": "QueryRequest",
+  "valid": [
+    {
+      "name": "parameterized_select_with_filter",
+      "payload": {
+        "workspace_id": "ws-001",
+        "target_view": "dataset_cleaned",
+        "sql": "SELECT region, SUM(revenue) AS revenue FROM dataset_cleaned WHERE year = ? GROUP BY region",
+        "params": [
+          2026
+        ],
+        "limit": 500,
+        "timeout_ms": 10000,
+        "use_cache": true,
+        "active_filters": [
+          {
+            "column": "region",
+            "operator": "in",
+            "values": [
+              "North",
+              "West"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "limit_exceeds_safety_cap",
+      "payload": {
+        "workspace_id": "ws-001",
+        "sql": "SELECT * FROM dataset_cleaned",
+        "limit": 999999
+      }
+    },
+    {
+      "name": "disallowed_target_view",
+      "payload": {
+        "workspace_id": "ws-001",
+        "target_view": "pg_shadow",
+        "sql": "SELECT 1"
+      }
+    }
+  ]
+}

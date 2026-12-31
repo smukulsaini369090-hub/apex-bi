@@ -1,0 +1,144 @@
+{
+  "$defs": {
+    "AIKeyCheckResult": {
+      "additionalProperties": false,
+      "description": "Per-key masked connectivity test result (never contains plaintext secrets).",
+      "properties": {
+        "http_status": {
+          "anyOf": [
+            {
+              "maximum": 599,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Http Status"
+        },
+        "masked_preview": {
+          "minLength": 1,
+          "title": "Masked Preview",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "valid",
+            "invalid",
+            "rate_limited",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "masked_preview",
+        "status",
+        "reason"
+      ],
+      "title": "AIKeyCheckResult",
+      "type": "object"
+    }
+  },
+  "$id": "https://apex-bi.local/contracts/a-i-settings-test-result.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Plain-English connectivity probe outcome with recommended models.",
+  "properties": {
+    "detected_models": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Detected Models",
+      "type": "array"
+    },
+    "guidance": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Guidance"
+    },
+    "headline": {
+      "minLength": 1,
+      "title": "Headline",
+      "type": "string"
+    },
+    "http_status": {
+      "maximum": 599,
+      "minimum": 0,
+      "title": "Http Status",
+      "type": "integer"
+    },
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "per_key_results": {
+      "items": {
+        "$ref": "#/$defs/AIKeyCheckResult"
+      },
+      "title": "Per Key Results",
+      "type": "array"
+    },
+    "provider": {
+      "enum": [
+        "gemini",
+        "openai_compat"
+      ],
+      "title": "Provider",
+      "type": "string"
+    },
+    "recommended_fast_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Recommended Fast Model"
+    },
+    "recommended_reasoning_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Recommended Reasoning Model"
+    },
+    "verified_key_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Verified Key Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "ok",
+    "provider",
+    "http_status",
+    "headline"
+  ],
+  "title": "AISettingsTestResult",
+  "type": "object"
+}

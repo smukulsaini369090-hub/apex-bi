@@ -1,0 +1,47 @@
+{
+  "contract": "AISettingsSaveRequest",
+  "valid": [
+    {
+      "name": "keep_existing_keys_model_switch",
+      "payload": {
+        "provider": "gemini",
+        "fast_model": "gemini-3.5-flash-lite",
+        "reasoning_model": "gemini-3.5-pro",
+        "keep_existing_keys": true
+      }
+    },
+    {
+      "name": "openai_compat_local_save",
+      "payload": {
+        "provider": "openai_compat",
+        "base_url": "http://localhost:4000/v1",
+        "fast_model": "qwen2.5-coder:14b",
+        "reasoning_model": "qwen2.5-coder:14b",
+        "keep_existing_keys": false
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "non_bool_keep_existing",
+      "payload": {
+        "provider": "gemini",
+        "keep_existing_keys": "yes"
+      }
+    },
+    {
+      "name": "empty_key_item",
+      "payload": {
+        "provider": "gemini",
+        "api_keys": [""]
+      }
+    },
+    {
+      "name": "extra_field_forbidden",
+      "payload": {
+        "provider": "gemini",
+        "extra": 123
+      }
+    }
+  ]
+}

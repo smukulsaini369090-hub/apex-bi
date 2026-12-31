@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: apex-bi-api
+    runtime: docker
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    plan: starter
+    region: oregon
+    healthCheckPath: /health
+    disk:
+      name: apex-bi-workspaces
+      mountPath: /app/data/workspaces
+      sizeGB: 10
+    envVars:
+      - key: APEX_ENV
+        value: production
+      - key: APEX_LOG_LEVEL
+        value: INFO
+      - key: APEX_WORKSPACE_ROOT
+        value: /app/data/workspaces
+      - key: APEX_CORS_ORIGINS
+        sync: false
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_FAST_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_REASONING_MODEL
+        value: gemini-3.5-flash-lite
+      - key: APEX_MAX_UPLOAD_MB
+        value: "250"
+      - key: APEX_SQL_TIMEOUT_MS
+        value: "15000"
+      - key: APEX_PYTHON_TIMEOUT_SEC
+        value: "15"

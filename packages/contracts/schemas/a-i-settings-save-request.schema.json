@@ -1,0 +1,71 @@
+{
+  "$id": "https://apex-bi.local/contracts/a-i-settings-save-request.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Validated payload to atomically persist and hot-reload runtime AI settings.",
+  "properties": {
+    "api_keys": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Api Keys",
+      "type": "array"
+    },
+    "base_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Base Url"
+    },
+    "fast_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Fast Model"
+    },
+    "keep_existing_keys": {
+      "default": false,
+      "title": "Keep Existing Keys",
+      "type": "boolean"
+    },
+    "provider": {
+      "enum": [
+        "gemini",
+        "openai_compat"
+      ],
+      "title": "Provider",
+      "type": "string"
+    },
+    "reasoning_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reasoning Model"
+    }
+  },
+  "required": [
+    "provider"
+  ],
+  "title": "AISettingsSaveRequest",
+  "type": "object"
+}

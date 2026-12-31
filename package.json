@@ -1,0 +1,23 @@
+{
+  "name": "apex-bi",
+  "private": true,
+  "version": "0.1.0",
+  "description": "APEX BI — Autonomous AI Analytics & Business Intelligence Platform",
+  "workspaces": [
+    "packages/contracts/ts",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev:web": "npm --workspace @apex-bi/web run dev",
+    "build": "npm --workspace @apex-bi/contracts run build && npm --workspace @apex-bi/web run build",
+    "typecheck": "npm --workspace @apex-bi/contracts run typecheck && npm --workspace @apex-bi/web run typecheck",
+    "lint": "npm --workspace @apex-bi/web run lint",
+    "test:contracts": "npm --workspace @apex-bi/contracts run test",
+    "test:web": "npm --workspace @apex-bi/web run test",
+    "contracts:export": "uv run --directory apps/api python ../../packages/contracts/export_schemas.py"
+  }
+}

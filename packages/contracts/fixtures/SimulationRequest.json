@@ -1,0 +1,50 @@
+{
+  "contract": "SimulationRequest",
+  "valid": [
+    {
+      "name": "minimal_defaults",
+      "payload": {
+        "workspace_id": "ws_abc123"
+      }
+    },
+    {
+      "name": "full_request_with_sliders_and_filters",
+      "payload": {
+        "workspace_id": "ws_abc123",
+        "target_metric": "gross_revenue",
+        "time_column": "order_date",
+        "granularity": "quarter",
+        "drivers": [
+          { "column": "unit_price", "delta_pct": 10.0 },
+          { "column": "quantity", "delta_pct": 20.0 }
+        ],
+        "active_filters": [
+          { "column": "category", "operator": "eq", "values": ["Beauty"] }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "slider_above_max",
+      "payload": {
+        "workspace_id": "ws_abc123",
+        "drivers": [{ "column": "unit_price", "delta_pct": 150.0 }]
+      }
+    },
+    {
+      "name": "slider_below_min",
+      "payload": {
+        "workspace_id": "ws_abc123",
+        "drivers": [{ "column": "unit_price", "delta_pct": -75.0 }]
+      }
+    },
+    {
+      "name": "extra_field_forbidden",
+      "payload": {
+        "workspace_id": "ws_abc123",
+        "unknown_field": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "contract": "SimulationResult",
+  "valid": [
+    {
+      "name": "exact_algebraic_result",
+      "payload": {
+        "simulation_id": "sim_01",
+        "workspace_id": "ws_abc123",
+        "target_metric": "gross_revenue",
+        "simulation_mode": "exact_algebraic",
+        "formula_description": "gross_revenue = unit_price * quantity * (1 - discount_rate)",
+        "drivers": [
+          {
+            "column": "unit_price",
+            "label": "Unit Price",
+            "baseline_mean": 100.0,
+            "elasticity": 1.0,
+            "role": "multiplicative",
+            "current_delta_pct": 10.0
+          },
+          {
+            "column": "quantity",
+            "label": "Quantity",
+            "baseline_mean": 3.0,
+            "elasticity": 1.0,
+            "role": "multiplicative",
+            "current_delta_pct": 20.0
+          }
+        ],
+        "kpis": [
+          {
+            "metric": "gross_revenue",
+            "label": "Total Gross Revenue",
+            "baseline": 1000.0,
+            "simulated": 1320.0,
+            "delta_abs": 320.0,
+            "delta_pct": 32.0
+          }
+        ],
+        "series": [
+          { "timestamp": "2026-01-01", "baseline": 500.0, "simulated": 660.0 },
+          { "timestamp": "2026-02-01", "baseline": 500.0, "simulated": 660.0 }
+        ],
+        "row_count": 200,
+        "execution_ms": 14.2,
+        "lineage": {
+          "query_id": "q_sim_01",
+          "engine": "polars",
+          "code": "gross_revenue = unit_price * quantity * (1 - discount_rate)",
+          "code_language": "python",
+          "rows_scanned": 200,
+          "rows_returned": 2,
+          "nulls_excluded": 0,
+          "execution_ms": 14.2,
+          "dataset_version_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "cache_hit": false,
+          "executed_at": "2026-12-31T15:00:00Z"
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "missing_lineage",
+      "payload": {
+        "simulation_id": "sim_01",
+        "workspace_id": "ws_abc123",
+        "target_metric": "gross_revenue",
+        "simulation_mode": "exact_algebraic",
+        "formula_description": "gross_revenue = unit_price * quantity",
+        "drivers": [],
+        "kpis": [],
+        "series": [],
+        "row_count": 10,
+        "execution_ms": 5.0
+      }
+    },
+    {
+      "name": "invalid_simulation_mode",
+      "payload": {
+        "simulation_id": "sim_01",
+        "workspace_id": "ws_abc123",
+        "target_metric": "gross_revenue",
+        "simulation_mode": "llm_guess",
+        "formula_description": "invalid",
+        "drivers": [],
+        "kpis": [],
+        "series": [],
+        "row_count": 10,
+        "execution_ms": 5.0,
+        "lineage": {
+          "query_id": "q_sim_01",
+          "engine": "polars",
+          "code": "x",
+          "code_language": "python",
+          "rows_scanned": 10,
+          "rows_returned": 0,
+          "nulls_excluded": 0,
+          "execution_ms": 5.0,
+          "dataset_version_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "cache_hit": false,
+          "executed_at": "2026-12-31T15:00:00Z"
+        }
+      }
+    }
+  ]
+}

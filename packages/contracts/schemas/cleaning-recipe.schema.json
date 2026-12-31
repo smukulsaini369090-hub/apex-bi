@@ -1,0 +1,236 @@
+{
+  "$defs": {
+    "CleaningDiffSummary": {
+      "additionalProperties": false,
+      "description": "Before vs. after quantitative diff produced after cleaning materialization.",
+      "properties": {
+        "columns_modified": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns Modified",
+          "type": "array"
+        },
+        "duplicates_removed": {
+          "minimum": 0,
+          "title": "Duplicates Removed",
+          "type": "integer"
+        },
+        "health_score_after": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Health Score After",
+          "type": "number"
+        },
+        "health_score_before": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Health Score Before",
+          "type": "number"
+        },
+        "materialization_ms": {
+          "minimum": 0.0,
+          "title": "Materialization Ms",
+          "type": "number"
+        },
+        "nulls_after": {
+          "minimum": 0,
+          "title": "Nulls After",
+          "type": "integer"
+        },
+        "nulls_before": {
+          "minimum": 0,
+          "title": "Nulls Before",
+          "type": "integer"
+        },
+        "outliers_flagged": {
+          "minimum": 0,
+          "title": "Outliers Flagged",
+          "type": "integer"
+        },
+        "rows_after": {
+          "minimum": 0,
+          "title": "Rows After",
+          "type": "integer"
+        },
+        "rows_before": {
+          "minimum": 0,
+          "title": "Rows Before",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rows_before",
+        "rows_after",
+        "nulls_before",
+        "nulls_after",
+        "duplicates_removed",
+        "outliers_flagged",
+        "columns_modified",
+        "health_score_before",
+        "health_score_after",
+        "materialization_ms"
+      ],
+      "title": "CleaningDiffSummary",
+      "type": "object"
+    },
+    "CleaningStep": {
+      "additionalProperties": false,
+      "description": "Single toggleable, reversible step inside a CleaningRecipe.",
+      "properties": {
+        "column_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Column Name"
+        },
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "estimated_affected_rows": {
+          "minimum": 0,
+          "title": "Estimated Affected Rows",
+          "type": "integer"
+        },
+        "operation": {
+          "enum": [
+            "drop_duplicates",
+            "trim_whitespace",
+            "parse_currency",
+            "normalize_dates",
+            "coerce_type",
+            "impute_nulls",
+            "standardize_casing",
+            "flag_outliers",
+            "drop_outliers"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Params",
+          "type": "object"
+        },
+        "rationale": {
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "reversible": {
+          "title": "Reversible",
+          "type": "boolean"
+        },
+        "step_id": {
+          "minLength": 1,
+          "title": "Step Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step_id",
+        "operation",
+        "enabled",
+        "reversible",
+        "rationale",
+        "estimated_affected_rows"
+      ],
+      "title": "CleaningStep",
+      "type": "object"
+    }
+  },
+  "$id": "https://apex-bi.local/contracts/cleaning-recipe.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Non-destructive transformation plan applied to raw.parquet -> cleaned.parquet.",
+  "properties": {
+    "diff_summary": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CleaningDiffSummary"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "recipe_id": {
+      "minLength": 1,
+      "title": "Recipe Id",
+      "type": "string"
+    },
+    "source_version_hash": {
+      "description": "Lowercase SHA-256 hex digest.",
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Source Version Hash",
+      "type": "string"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/CleaningStep"
+      },
+      "title": "Steps",
+      "type": "array"
+    },
+    "target_version_hash": {
+      "anyOf": [
+        {
+          "description": "Lowercase SHA-256 hex digest.",
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Target Version Hash"
+    },
+    "updated_at": {
+      "description": "ISO-8601 timestamp with timezone offset or Z suffix.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|[+-]\\d{2}:\\d{2})$",
+      "title": "Updated At",
+      "type": "string"
+    },
+    "workspace_id": {
+      "minLength": 1,
+      "title": "Workspace Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "recipe_id",
+    "workspace_id",
+    "source_version_hash",
+    "steps",
+    "updated_at"
+  ],
+  "title": "CleaningRecipe",
+  "type": "object"
+}

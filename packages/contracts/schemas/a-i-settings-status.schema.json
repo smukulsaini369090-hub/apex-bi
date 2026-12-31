@@ -1,0 +1,122 @@
+{
+  "$id": "https://apex-bi.local/contracts/a-i-settings-status.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Public masked runtime AI configuration status (zero plaintext secret egress).",
+  "properties": {
+    "ai_features_ready": {
+      "title": "Ai Features Ready",
+      "type": "boolean"
+    },
+    "available_models": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Available Models",
+      "type": "array"
+    },
+    "base_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Base Url"
+    },
+    "fast_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Fast Model"
+    },
+    "key_count": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Key Count",
+      "type": "integer"
+    },
+    "masked_keys": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Masked Keys",
+      "type": "array"
+    },
+    "offline_features_ready": {
+      "default": true,
+      "title": "Offline Features Ready",
+      "type": "boolean"
+    },
+    "provider": {
+      "enum": [
+        "gemini",
+        "openai_compat",
+        "none"
+      ],
+      "title": "Provider",
+      "type": "string"
+    },
+    "reasoning_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reasoning Model"
+    },
+    "source": {
+      "enum": [
+        "frontend",
+        "env",
+        "none"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "connected",
+        "offline_mode",
+        "env_configured"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "updated_at": {
+      "anyOf": [
+        {
+          "description": "ISO-8601 timestamp with timezone offset or Z suffix.",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Updated At"
+    }
+  },
+  "required": [
+    "status",
+    "source",
+    "provider",
+    "ai_features_ready"
+  ],
+  "title": "AISettingsStatus",
+  "type": "object"
+}

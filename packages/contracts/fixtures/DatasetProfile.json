@@ -1,0 +1,133 @@
+{
+  "contract": "DatasetProfile",
+  "valid": [
+    {
+      "name": "ecommerce_profile",
+      "payload": {
+        "workspace_id": "ws-001",
+        "dataset_name": "ecommerce_dirty.csv",
+        "source_format": "csv",
+        "dataset_version_hash": "a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4",
+        "sheet_name": null,
+        "row_count": 25000,
+        "column_count": 3,
+        "file_size_bytes": 2450120,
+        "duplicate_row_count": 750,
+        "duplicate_row_rate": 0.03,
+        "encoding": "utf-8",
+        "has_time_dimension": true,
+        "primary_time_column": "order_date",
+        "time_granularity": "day",
+        "time_gap_count": 2,
+        "columns": [
+          {
+            "name": "revenue",
+            "physical_dtype": "Float64",
+            "semantic_type": "currency",
+            "null_count": 120,
+            "null_rate": 0.0048,
+            "distinct_count": 18420,
+            "cardinality_ratio": 0.74,
+            "sample_values": [
+              125.5,
+              420.0,
+              null,
+              89.99,
+              1540.0
+            ],
+            "numeric_stats": {
+              "min": 12.0,
+              "max": 48900.0,
+              "mean": 342.15,
+              "median": 218.4,
+              "std": 980.2,
+              "p5": 24.0,
+              "p25": 95.0,
+              "p75": 410.0,
+              "p95": 1120.0,
+              "skewness": 4.2,
+              "outlier_count": 75
+            },
+            "top_values": [],
+            "min_date": null,
+            "max_date": null,
+            "detected_formats": [
+              "currency_usd"
+            ]
+          }
+        ],
+        "pii_warnings": [
+          {
+            "column_name": "customer_email",
+            "pii_type": "email",
+            "match_count": 23800,
+            "sample_redacted": "c***@example.test",
+            "severity": "high"
+          }
+        ],
+        "profiled_at": "2026-12-31T13:00:00Z",
+        "profile_duration_ms": 182.4
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "too_many_sample_values",
+      "payload": {
+        "workspace_id": "ws-001",
+        "dataset_name": "a.csv",
+        "source_format": "csv",
+        "dataset_version_hash": "a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4",
+        "row_count": 10,
+        "column_count": 1,
+        "file_size_bytes": 100,
+        "duplicate_row_count": 0,
+        "duplicate_row_rate": 0.0,
+        "encoding": "utf-8",
+        "has_time_dimension": false,
+        "time_gap_count": 0,
+        "columns": [
+          {
+            "name": "x",
+            "physical_dtype": "Int64",
+            "semantic_type": "numeric_discrete",
+            "null_count": 0,
+            "null_rate": 0.0,
+            "distinct_count": 6,
+            "cardinality_ratio": 0.6,
+            "sample_values": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          }
+        ],
+        "profiled_at": "2026-12-31T13:00:00Z",
+        "profile_duration_ms": 1.0
+      }
+    },
+    {
+      "name": "invalid_source_format",
+      "payload": {
+        "workspace_id": "ws-001",
+        "dataset_name": "a.xml",
+        "source_format": "xml",
+        "dataset_version_hash": "a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4",
+        "row_count": 10,
+        "column_count": 0,
+        "file_size_bytes": 100,
+        "duplicate_row_count": 0,
+        "duplicate_row_rate": 0.0,
+        "encoding": "utf-8",
+        "has_time_dimension": false,
+        "time_gap_count": 0,
+        "columns": [],
+        "profiled_at": "2026-12-31T13:00:00Z",
+        "profile_duration_ms": 1.0
+      }
+    }
+  ]
+}

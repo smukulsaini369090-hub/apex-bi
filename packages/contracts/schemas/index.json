@@ -1,0 +1,23 @@
+{
+  "contracts": {
+    "AISettingsSaveRequest": "a-i-settings-save-request.schema.json",
+    "AISettingsStatus": "a-i-settings-status.schema.json",
+    "AISettingsTestRequest": "a-i-settings-test-request.schema.json",
+    "AISettingsTestResult": "a-i-settings-test-result.schema.json",
+    "AnomalyPoint": "anomaly-point.schema.json",
+    "ChartSpec": "chart-spec.schema.json",
+    "ChatTurn": "chat-turn.schema.json",
+    "CleaningRecipe": "cleaning-recipe.schema.json",
+    "DashboardSpec": "dashboard-spec.schema.json",
+    "DataHealthReport": "data-health-report.schema.json",
+    "DatasetProfile": "dataset-profile.schema.json",
+    "ForecastResult": "forecast-result.schema.json",
+    "KPISpec": "k-p-i-spec.schema.json",
+    "LineageMeta": "lineage-meta.schema.json",
+    "QueryRequest": "query-request.schema.json",
+    "SimulationRequest": "simulation-request.schema.json",
+    "SimulationResult": "simulation-result.schema.json",
+    "VerifiedQueryResult": "verified-query-result.schema.json"
+  },
+  "draft": "https://json-schema.org/draft/2020-12/schema"
+}

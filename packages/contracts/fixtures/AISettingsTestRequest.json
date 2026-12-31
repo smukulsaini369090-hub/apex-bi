@@ -1,0 +1,42 @@
+{
+  "contract": "AISettingsTestRequest",
+  "valid": [
+    {
+      "name": "local_no_auth_router",
+      "payload": {
+        "provider": "openai_compat",
+        "base_url": "http://localhost:11434/v1"
+      }
+    },
+    {
+      "name": "gemini_multi_key_test",
+      "payload": {
+        "provider": "gemini",
+        "api_keys": ["sample-key-one", "sample-key-two"],
+        "fast_model": "gemini-3.5-flash-lite"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "too_many_keys",
+      "payload": {
+        "provider": "gemini",
+        "api_keys": ["k1", "k2", "k3", "k4", "k5", "k6"]
+      }
+    },
+    {
+      "name": "unsupported_provider",
+      "payload": {
+        "provider": "anthropic"
+      }
+    },
+    {
+      "name": "extra_field_forbidden",
+      "payload": {
+        "provider": "gemini",
+        "debug": true
+      }
+    }
+  ]
+}

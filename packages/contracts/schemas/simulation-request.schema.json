@@ -1,0 +1,150 @@
+{
+  "$defs": {
+    "GlobalFilter": {
+      "additionalProperties": false,
+      "description": "Parameterized cross-filter pill propagated across dashboard queries.",
+      "properties": {
+        "column": {
+          "minLength": 1,
+          "title": "Column",
+          "type": "string"
+        },
+        "operator": {
+          "enum": [
+            "eq",
+            "neq",
+            "in",
+            "not_in",
+            "gt",
+            "gte",
+            "lt",
+            "lte",
+            "between",
+            "contains"
+          ],
+          "title": "Operator",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "column",
+        "operator",
+        "values"
+      ],
+      "title": "GlobalFilter",
+      "type": "object"
+    },
+    "SimulationDriverInput": {
+      "additionalProperties": false,
+      "description": "Single user-adjusted driver percentage slider input (-50% to +100%).",
+      "properties": {
+        "column": {
+          "minLength": 1,
+          "title": "Column",
+          "type": "string"
+        },
+        "delta_pct": {
+          "maximum": 100.0,
+          "minimum": -50.0,
+          "title": "Delta Pct",
+          "type": "number"
+        }
+      },
+      "required": [
+        "column",
+        "delta_pct"
+      ],
+      "title": "SimulationDriverInput",
+      "type": "object"
+    }
+  },
+  "$id": "https://apex-bi.local/contracts/simulation-request.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Strict request payload for real-time What-If scenario simulation.",
+  "properties": {
+    "active_filters": {
+      "items": {
+        "$ref": "#/$defs/GlobalFilter"
+      },
+      "title": "Active Filters",
+      "type": "array"
+    },
+    "drivers": {
+      "items": {
+        "$ref": "#/$defs/SimulationDriverInput"
+      },
+      "title": "Drivers",
+      "type": "array"
+    },
+    "granularity": {
+      "default": "month",
+      "enum": [
+        "day",
+        "week",
+        "month",
+        "quarter"
+      ],
+      "title": "Granularity",
+      "type": "string"
+    },
+    "target_metric": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Target Metric"
+    },
+    "time_column": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Time Column"
+    },
+    "workspace_id": {
+      "minLength": 1,
+      "title": "Workspace Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "workspace_id"
+  ],
+  "title": "SimulationRequest",
+  "type": "object"
+}

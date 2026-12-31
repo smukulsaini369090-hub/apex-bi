@@ -1,0 +1,140 @@
+{
+  "contract": "DashboardSpec",
+  "valid": [
+    {
+      "name": "ecommerce_dashboard",
+      "payload": {
+        "dashboard_id": "dash-001",
+        "workspace_id": "ws-001",
+        "dataset_version_hash": "a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4",
+        "title": "E-Commerce Executive Overview",
+        "domain": "ecommerce",
+        "executive_summary": "Verified revenue increased 13.02% versus prior period.",
+        "kpis": [
+          {
+            "kpi_id": "kpi-total-rev",
+            "title": "Total Revenue",
+            "metric_column": "revenue",
+            "value_format": "currency",
+            "currency_code": "USD",
+            "sql": "SELECT SUM(revenue) AS value FROM dataset_cleaned",
+            "value": 1245890.5,
+            "previous_value": 1102400.0,
+            "delta_abs": 143490.5,
+            "delta_pct": 13.02,
+            "delta_direction": "up",
+            "positive_is_good": true,
+            "sparkline": [
+              92000.0,
+              98500.0,
+              105400.0,
+              118200.0
+            ],
+            "status": "verified",
+            "error_message": null,
+            "lineage": {
+              "query_id": "q-rev-001",
+              "engine": "duckdb",
+              "code": "SELECT SUM(revenue) AS total_revenue FROM dataset_cleaned",
+              "code_language": "sql",
+              "rows_scanned": 25000,
+              "rows_returned": 1,
+              "nulls_excluded": 120,
+              "execution_ms": 14.25,
+              "dataset_version_hash": "a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4",
+              "cache_hit": false,
+              "executed_at": "2026-12-31T13:00:00Z"
+            }
+          }
+        ],
+        "charts": [
+          {
+            "chart_id": "chart-rev-trend",
+            "title": "Monthly Revenue Trend",
+            "subtitle": "Cleaned ledger snapshot",
+            "chart_type": "line",
+            "sql": "SELECT month, SUM(revenue) AS revenue FROM dataset_cleaned GROUP BY month ORDER BY month",
+            "x_axis": {
+              "field": "month",
+              "label": "Month",
+              "type": "time"
+            },
+            "y_axes": [
+              {
+                "field": "revenue",
+                "label": "Revenue (USD)",
+                "type": "value"
+              }
+            ],
+            "series": [
+              {
+                "field": "revenue",
+                "label": "Revenue",
+                "axis_index": 0,
+                "chart_type": "line",
+                "value_format": "currency",
+                "color_slot": 1
+              }
+            ],
+            "drill_hierarchy": [
+              "year",
+              "quarter",
+              "month"
+            ],
+            "cross_filter_column": "month",
+            "layout": {
+              "col_span": 8,
+              "row_span": 2,
+              "order": 0
+            },
+            "data": [
+              {
+                "month": "2026-01",
+                "revenue": 410000.5
+              },
+              {
+                "month": "2026-02",
+                "revenue": 452100.0
+              }
+            ],
+            "status": "verified",
+            "error_message": null,
+            "lineage": {
+              "query_id": "q-rev-001",
+              "engine": "duckdb",
+              "code": "SELECT SUM(revenue) AS total_revenue FROM dataset_cleaned",
+              "code_language": "sql",
+              "rows_scanned": 25000,
+              "rows_returned": 1,
+              "nulls_excluded": 120,
+              "execution_ms": 14.25,
+              "dataset_version_hash": "a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4",
+              "cache_hit": false,
+              "executed_at": "2026-12-31T13:00:00Z"
+            }
+          }
+        ],
+        "active_filters": [],
+        "generated_at": "2026-12-31T13:00:00Z",
+        "fact_checked": true
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown_domain",
+      "payload": {
+        "dashboard_id": "dash-001",
+        "workspace_id": "ws-001",
+        "dataset_version_hash": "a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4",
+        "title": "Bad",
+        "domain": "astrology",
+        "executive_summary": "Invalid domain.",
+        "kpis": [],
+        "charts": [],
+        "generated_at": "2026-12-31T13:00:00Z",
+        "fact_checked": false
+      }
+    }
+  ]
+}

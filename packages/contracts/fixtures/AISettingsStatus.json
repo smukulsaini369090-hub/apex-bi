@@ -1,0 +1,64 @@
+{
+  "contract": "AISettingsStatus",
+  "valid": [
+    {
+      "name": "offline_mode",
+      "payload": {
+        "status": "offline_mode",
+        "source": "none",
+        "provider": "none",
+        "masked_keys": [],
+        "key_count": 0,
+        "offline_features_ready": true,
+        "ai_features_ready": false
+      }
+    },
+    {
+      "name": "connected_gemini_masked",
+      "payload": {
+        "status": "connected",
+        "source": "frontend",
+        "provider": "gemini",
+        "masked_keys": ["AQ.A...oFcg", "AIza...Ub6Q"],
+        "key_count": 2,
+        "fast_model": "gemini-3.5-flash-lite",
+        "reasoning_model": "gemini-3.5-flash-lite",
+        "available_models": ["gemini-3.5-flash-lite", "gemini-3.5-pro"],
+        "offline_features_ready": true,
+        "ai_features_ready": true,
+        "updated_at": "2026-12-31T16:50:00Z"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "invalid_status_enum",
+      "payload": {
+        "status": "broken",
+        "source": "frontend",
+        "provider": "gemini",
+        "ai_features_ready": false
+      }
+    },
+    {
+      "name": "negative_key_count",
+      "payload": {
+        "status": "connected",
+        "source": "frontend",
+        "provider": "gemini",
+        "key_count": -1,
+        "ai_features_ready": true
+      }
+    },
+    {
+      "name": "extra_field_forbidden",
+      "payload": {
+        "status": "offline_mode",
+        "source": "none",
+        "provider": "none",
+        "ai_features_ready": false,
+        "raw_key": "must_never_exist"
+      }
+    }
+  ]
+}

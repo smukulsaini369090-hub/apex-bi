@@ -1,0 +1,58 @@
+{
+  "contract": "AISettingsTestResult",
+  "valid": [
+    {
+      "name": "verified_success",
+      "payload": {
+        "ok": true,
+        "provider": "gemini",
+        "http_status": 200,
+        "headline": "Connected to Google Gemini (2 keys verified)",
+        "detected_models": ["gemini-3.5-flash-lite"],
+        "recommended_fast_model": "gemini-3.5-flash-lite",
+        "recommended_reasoning_model": "gemini-3.5-flash-lite",
+        "verified_key_count": 2,
+        "per_key_results": [
+          {
+            "masked_preview": "AQ.A...oFcg",
+            "status": "valid",
+            "http_status": 200,
+            "reason": "Verified live"
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid_key_guidance",
+      "payload": {
+        "ok": false,
+        "provider": "gemini",
+        "http_status": 401,
+        "headline": "API key was rejected (HTTP 401)",
+        "guidance": "Check that you copied the full key from Google AI Studio without extra spaces.",
+        "verified_key_count": 0
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "bad_http_status",
+      "payload": {
+        "ok": false,
+        "provider": "gemini",
+        "http_status": 999,
+        "headline": "Invalid status"
+      }
+    },
+    {
+      "name": "extra_field_forbidden",
+      "payload": {
+        "ok": true,
+        "provider": "gemini",
+        "http_status": 200,
+        "headline": "Ok",
+        "raw_secret": "nope"
+      }
+    }
+  ]
+}

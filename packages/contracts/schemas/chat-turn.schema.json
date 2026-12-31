@@ -1,0 +1,579 @@
+{
+  "$defs": {
+    "AxisEncoding": {
+      "additionalProperties": false,
+      "description": "Chart axis mapping derived strictly from dataset column names.",
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "category",
+            "time",
+            "value"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "label",
+        "type"
+      ],
+      "title": "AxisEncoding",
+      "type": "object"
+    },
+    "ChartLayout": {
+      "additionalProperties": false,
+      "description": "Responsive 12-column grid placement for a dashboard widget.",
+      "properties": {
+        "col_span": {
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Col Span",
+          "type": "integer"
+        },
+        "order": {
+          "minimum": 0,
+          "title": "Order",
+          "type": "integer"
+        },
+        "row_span": {
+          "maximum": 6,
+          "minimum": 1,
+          "title": "Row Span",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "col_span",
+        "row_span",
+        "order"
+      ],
+      "title": "ChartLayout",
+      "type": "object"
+    },
+    "ChartSpec": {
+      "additionalProperties": false,
+      "description": "Schema-driven ECharts widget definition and verified query payload.",
+      "properties": {
+        "chart_id": {
+          "minLength": 1,
+          "title": "Chart Id",
+          "type": "string"
+        },
+        "chart_type": {
+          "enum": [
+            "line",
+            "area",
+            "bar",
+            "stacked_bar",
+            "combo_dual_axis",
+            "scatter",
+            "heatmap",
+            "treemap",
+            "funnel",
+            "waterfall",
+            "boxplot",
+            "kpi_sparkline"
+          ],
+          "title": "Chart Type",
+          "type": "string"
+        },
+        "cross_filter_column": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cross Filter Column"
+        },
+        "data": {
+          "items": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          "title": "Data",
+          "type": "array"
+        },
+        "drill_hierarchy": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Drill Hierarchy",
+          "type": "array"
+        },
+        "error_message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error Message"
+        },
+        "layout": {
+          "$ref": "#/$defs/ChartLayout"
+        },
+        "lineage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LineageMeta"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "series": {
+          "items": {
+            "$ref": "#/$defs/SeriesEncoding"
+          },
+          "minItems": 1,
+          "title": "Series",
+          "type": "array"
+        },
+        "sql": {
+          "minLength": 1,
+          "title": "Sql",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "planned",
+            "verified",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "subtitle": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subtitle"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "x_axis": {
+          "$ref": "#/$defs/AxisEncoding"
+        },
+        "y_axes": {
+          "items": {
+            "$ref": "#/$defs/AxisEncoding"
+          },
+          "minItems": 1,
+          "title": "Y Axes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "chart_id",
+        "title",
+        "chart_type",
+        "sql",
+        "x_axis",
+        "y_axes",
+        "series",
+        "layout",
+        "status"
+      ],
+      "title": "ChartSpec",
+      "type": "object"
+    },
+    "DriverContribution": {
+      "additionalProperties": false,
+      "description": "Variance/root-cause driver contribution for waterfall decompositions.",
+      "properties": {
+        "baseline_value": {
+          "title": "Baseline Value",
+          "type": "number"
+        },
+        "contribution_pct": {
+          "title": "Contribution Pct",
+          "type": "number"
+        },
+        "current_value": {
+          "title": "Current Value",
+          "type": "number"
+        },
+        "delta_abs": {
+          "title": "Delta Abs",
+          "type": "number"
+        },
+        "dimension": {
+          "minLength": 1,
+          "title": "Dimension",
+          "type": "string"
+        },
+        "segment": {
+          "minLength": 1,
+          "title": "Segment",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dimension",
+        "segment",
+        "baseline_value",
+        "current_value",
+        "delta_abs",
+        "contribution_pct"
+      ],
+      "title": "DriverContribution",
+      "type": "object"
+    },
+    "GlobalFilter": {
+      "additionalProperties": false,
+      "description": "Parameterized cross-filter pill propagated across dashboard queries.",
+      "properties": {
+        "column": {
+          "minLength": 1,
+          "title": "Column",
+          "type": "string"
+        },
+        "operator": {
+          "enum": [
+            "eq",
+            "neq",
+            "in",
+            "not_in",
+            "gt",
+            "gte",
+            "lt",
+            "lte",
+            "between",
+            "contains"
+          ],
+          "title": "Operator",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "column",
+        "operator",
+        "values"
+      ],
+      "title": "GlobalFilter",
+      "type": "object"
+    },
+    "LineageMeta": {
+      "additionalProperties": false,
+      "description": "Mandatory deterministic execution lineage attached to every analytical output.",
+      "properties": {
+        "cache_hit": {
+          "title": "Cache Hit",
+          "type": "boolean"
+        },
+        "code": {
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "code_language": {
+          "enum": [
+            "sql",
+            "python"
+          ],
+          "title": "Code Language",
+          "type": "string"
+        },
+        "dataset_version_hash": {
+          "description": "Lowercase SHA-256 hex digest.",
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Dataset Version Hash",
+          "type": "string"
+        },
+        "engine": {
+          "enum": [
+            "duckdb",
+            "polars",
+            "python_sandbox",
+            "statsmodels",
+            "sklearn",
+            "composite"
+          ],
+          "title": "Engine",
+          "type": "string"
+        },
+        "executed_at": {
+          "description": "ISO-8601 timestamp with timezone offset or Z suffix.",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Executed At",
+          "type": "string"
+        },
+        "execution_ms": {
+          "minimum": 0.0,
+          "title": "Execution Ms",
+          "type": "number"
+        },
+        "nulls_excluded": {
+          "minimum": 0,
+          "title": "Nulls Excluded",
+          "type": "integer"
+        },
+        "query_id": {
+          "minLength": 1,
+          "title": "Query Id",
+          "type": "string"
+        },
+        "rows_returned": {
+          "minimum": 0,
+          "title": "Rows Returned",
+          "type": "integer"
+        },
+        "rows_scanned": {
+          "minimum": 0,
+          "title": "Rows Scanned",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "query_id",
+        "engine",
+        "code",
+        "code_language",
+        "rows_scanned",
+        "rows_returned",
+        "nulls_excluded",
+        "execution_ms",
+        "dataset_version_hash",
+        "cache_hit",
+        "executed_at"
+      ],
+      "title": "LineageMeta",
+      "type": "object"
+    },
+    "SeriesEncoding": {
+      "additionalProperties": false,
+      "description": "Chart series binding and colorblind-safe semantic palette slot.",
+      "properties": {
+        "axis_index": {
+          "default": 0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Axis Index",
+          "type": "integer"
+        },
+        "chart_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "line",
+                "area",
+                "bar",
+                "scatter"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Chart Type"
+        },
+        "color_slot": {
+          "default": 1,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Color Slot",
+          "type": "integer"
+        },
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "value_format": {
+          "default": "number",
+          "enum": [
+            "number",
+            "compact_number",
+            "currency",
+            "percentage",
+            "duration",
+            "ratio"
+          ],
+          "title": "Value Format",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "label"
+      ],
+      "title": "SeriesEncoding",
+      "type": "object"
+    }
+  },
+  "$id": "https://apex-bi.local/contracts/chat-turn.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Single message inside the fact-checked conversational AI analyst.",
+  "properties": {
+    "active_filters": {
+      "items": {
+        "$ref": "#/$defs/GlobalFilter"
+      },
+      "title": "Active Filters",
+      "type": "array"
+    },
+    "cited_result_keys": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Cited Result Keys",
+      "type": "array"
+    },
+    "created_at": {
+      "description": "ISO-8601 timestamp with timezone offset or Z suffix.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|[+-]\\d{2}:\\d{2})$",
+      "title": "Created At",
+      "type": "string"
+    },
+    "fact_check_status": {
+      "enum": [
+        "passed",
+        "corrected",
+        "not_applicable",
+        "failed"
+      ],
+      "title": "Fact Check Status",
+      "type": "string"
+    },
+    "inline_charts": {
+      "items": {
+        "$ref": "#/$defs/ChartSpec"
+      },
+      "title": "Inline Charts",
+      "type": "array"
+    },
+    "lineage": {
+      "items": {
+        "$ref": "#/$defs/LineageMeta"
+      },
+      "title": "Lineage",
+      "type": "array"
+    },
+    "message": {
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+    },
+    "role": {
+      "enum": [
+        "user",
+        "assistant"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "root_cause_drivers": {
+      "items": {
+        "$ref": "#/$defs/DriverContribution"
+      },
+      "title": "Root Cause Drivers",
+      "type": "array"
+    },
+    "session_id": {
+      "minLength": 1,
+      "title": "Session Id",
+      "type": "string"
+    },
+    "turn_id": {
+      "minLength": 1,
+      "title": "Turn Id",
+      "type": "string"
+    },
+    "workspace_id": {
+      "minLength": 1,
+      "title": "Workspace Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "turn_id",
+    "session_id",
+    "workspace_id",
+    "role",
+    "message",
+    "fact_check_status",
+    "created_at"
+  ],
+  "title": "ChatTurn",
+  "type": "object"
+}

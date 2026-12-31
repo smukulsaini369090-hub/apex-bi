@@ -1,0 +1,468 @@
+{
+  "$defs": {
+    "ColumnProfile": {
+      "additionalProperties": false,
+      "description": "Statistical and semantic profile for a single dataset column.",
+      "properties": {
+        "cardinality_ratio": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Cardinality Ratio",
+          "type": "number"
+        },
+        "detected_formats": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Detected Formats",
+          "type": "array"
+        },
+        "distinct_count": {
+          "minimum": 0,
+          "title": "Distinct Count",
+          "type": "integer"
+        },
+        "max_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Date"
+        },
+        "min_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Date"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "null_count": {
+          "minimum": 0,
+          "title": "Null Count",
+          "type": "integer"
+        },
+        "null_rate": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Null Rate",
+          "type": "number"
+        },
+        "numeric_stats": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NumericStats"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "physical_dtype": {
+          "minLength": 1,
+          "title": "Physical Dtype",
+          "type": "string"
+        },
+        "sample_values": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxItems": 5,
+          "title": "Sample Values",
+          "type": "array"
+        },
+        "semantic_type": {
+          "enum": [
+            "currency",
+            "percentage",
+            "datetime",
+            "categorical",
+            "identifier",
+            "free_text",
+            "numeric_continuous",
+            "numeric_discrete",
+            "boolean",
+            "geo"
+          ],
+          "title": "Semantic Type",
+          "type": "string"
+        },
+        "top_values": {
+          "items": {
+            "$ref": "#/$defs/ValueFrequency"
+          },
+          "title": "Top Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "physical_dtype",
+        "semantic_type",
+        "null_count",
+        "null_rate",
+        "distinct_count",
+        "cardinality_ratio",
+        "sample_values"
+      ],
+      "title": "ColumnProfile",
+      "type": "object"
+    },
+    "NumericStats": {
+      "additionalProperties": false,
+      "description": "Deterministic distribution summary for numeric columns.",
+      "properties": {
+        "max": {
+          "title": "Max",
+          "type": "number"
+        },
+        "mean": {
+          "title": "Mean",
+          "type": "number"
+        },
+        "median": {
+          "title": "Median",
+          "type": "number"
+        },
+        "min": {
+          "title": "Min",
+          "type": "number"
+        },
+        "outlier_count": {
+          "minimum": 0,
+          "title": "Outlier Count",
+          "type": "integer"
+        },
+        "p25": {
+          "title": "P25",
+          "type": "number"
+        },
+        "p5": {
+          "title": "P5",
+          "type": "number"
+        },
+        "p75": {
+          "title": "P75",
+          "type": "number"
+        },
+        "p95": {
+          "title": "P95",
+          "type": "number"
+        },
+        "skewness": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Skewness"
+        },
+        "std": {
+          "minimum": 0.0,
+          "title": "Std",
+          "type": "number"
+        }
+      },
+      "required": [
+        "min",
+        "max",
+        "mean",
+        "median",
+        "std",
+        "p5",
+        "p25",
+        "p75",
+        "p95",
+        "outlier_count"
+      ],
+      "title": "NumericStats",
+      "type": "object"
+    },
+    "PIIWarning": {
+      "additionalProperties": false,
+      "description": "Redacted PII detection warning for governance review.",
+      "properties": {
+        "column_name": {
+          "minLength": 1,
+          "title": "Column Name",
+          "type": "string"
+        },
+        "match_count": {
+          "minimum": 1,
+          "title": "Match Count",
+          "type": "integer"
+        },
+        "pii_type": {
+          "enum": [
+            "email",
+            "phone",
+            "credit_card",
+            "ssn",
+            "ip_address"
+          ],
+          "title": "Pii Type",
+          "type": "string"
+        },
+        "sample_redacted": {
+          "minLength": 1,
+          "title": "Sample Redacted",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ],
+          "title": "Severity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "column_name",
+        "pii_type",
+        "match_count",
+        "sample_redacted",
+        "severity"
+      ],
+      "title": "PIIWarning",
+      "type": "object"
+    },
+    "ValueFrequency": {
+      "additionalProperties": false,
+      "description": "Top-K categorical frequency entry.",
+      "properties": {
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "ratio": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Ratio",
+          "type": "number"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "value",
+        "count",
+        "ratio"
+      ],
+      "title": "ValueFrequency",
+      "type": "object"
+    }
+  },
+  "$id": "https://apex-bi.local/contracts/dataset-profile.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Full structural and statistical profile of an ingested dataset.",
+  "properties": {
+    "column_count": {
+      "minimum": 0,
+      "title": "Column Count",
+      "type": "integer"
+    },
+    "columns": {
+      "items": {
+        "$ref": "#/$defs/ColumnProfile"
+      },
+      "title": "Columns",
+      "type": "array"
+    },
+    "dataset_name": {
+      "minLength": 1,
+      "title": "Dataset Name",
+      "type": "string"
+    },
+    "dataset_version_hash": {
+      "description": "Lowercase SHA-256 hex digest.",
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Dataset Version Hash",
+      "type": "string"
+    },
+    "duplicate_row_count": {
+      "minimum": 0,
+      "title": "Duplicate Row Count",
+      "type": "integer"
+    },
+    "duplicate_row_rate": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Duplicate Row Rate",
+      "type": "number"
+    },
+    "encoding": {
+      "minLength": 1,
+      "title": "Encoding",
+      "type": "string"
+    },
+    "file_size_bytes": {
+      "minimum": 0,
+      "title": "File Size Bytes",
+      "type": "integer"
+    },
+    "has_time_dimension": {
+      "title": "Has Time Dimension",
+      "type": "boolean"
+    },
+    "pii_warnings": {
+      "items": {
+        "$ref": "#/$defs/PIIWarning"
+      },
+      "title": "Pii Warnings",
+      "type": "array"
+    },
+    "primary_time_column": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Primary Time Column"
+    },
+    "profile_duration_ms": {
+      "minimum": 0.0,
+      "title": "Profile Duration Ms",
+      "type": "number"
+    },
+    "profiled_at": {
+      "description": "ISO-8601 timestamp with timezone offset or Z suffix.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|[+-]\\d{2}:\\d{2})$",
+      "title": "Profiled At",
+      "type": "string"
+    },
+    "row_count": {
+      "minimum": 0,
+      "title": "Row Count",
+      "type": "integer"
+    },
+    "sheet_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Sheet Name"
+    },
+    "source_format": {
+      "enum": [
+        "csv",
+        "tsv",
+        "xlsx",
+        "json",
+        "ndjson",
+        "parquet",
+        "sqlite"
+      ],
+      "title": "Source Format",
+      "type": "string"
+    },
+    "time_gap_count": {
+      "minimum": 0,
+      "title": "Time Gap Count",
+      "type": "integer"
+    },
+    "time_granularity": {
+      "anyOf": [
+        {
+          "enum": [
+            "second",
+            "minute",
+            "hour",
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Time Granularity"
+    },
+    "workspace_id": {
+      "minLength": 1,
+      "title": "Workspace Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "workspace_id",
+    "dataset_name",
+    "source_format",
+    "dataset_version_hash",
+    "row_count",
+    "column_count",
+    "file_size_bytes",
+    "duplicate_row_count",
+    "duplicate_row_rate",
+    "encoding",
+    "has_time_dimension",
+    "time_gap_count",
+    "columns",
+    "profiled_at",
+    "profile_duration_ms"
+  ],
+  "title": "DatasetProfile",
+  "type": "object"
+}

@@ -1,0 +1,54 @@
+# Environment & secrets (keep only .env.example tracked)
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+*.p12
+
+# Local workspaces, runtime AI settings & oversized 1M-row stress files
+data/workspaces/
+data/workspaces/_system/ai_settings.json
+apps/api/data/
+data/benchmarks/stress_*
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.parquet
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Node / Next.js / Playwright / Vercel
+node_modules/
+.next/
+apps/web/.next/
+out/
+apps/web/out/
+dist/
+coverage/
+apps/web/test-results/
+apps/web/playwright-report/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# Scratch, backups & logs
+*.bak.*
+*.log
+tmp_*
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

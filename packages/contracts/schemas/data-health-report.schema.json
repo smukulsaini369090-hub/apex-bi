@@ -1,0 +1,187 @@
+{
+  "$defs": {
+    "HealthDimension": {
+      "additionalProperties": false,
+      "description": "Weighted sub-score contributing to the 0-100 Data Health Score.",
+      "properties": {
+        "affected_columns": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Affected Columns",
+          "type": "array"
+        },
+        "name": {
+          "enum": [
+            "completeness",
+            "consistency",
+            "uniqueness",
+            "validity",
+            "timeliness"
+          ],
+          "title": "Name",
+          "type": "string"
+        },
+        "score": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Score",
+          "type": "number"
+        },
+        "summary": {
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "weight": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Weight",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "score",
+        "weight",
+        "summary"
+      ],
+      "title": "HealthDimension",
+      "type": "object"
+    },
+    "HealthFinding": {
+      "additionalProperties": false,
+      "description": "Diagnostic issue surfaced during data health evaluation.",
+      "properties": {
+        "affected_count": {
+          "minimum": 0,
+          "title": "Affected Count",
+          "type": "integer"
+        },
+        "column_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Column Name"
+        },
+        "dimension": {
+          "enum": [
+            "completeness",
+            "consistency",
+            "uniqueness",
+            "validity",
+            "timeliness"
+          ],
+          "title": "Dimension",
+          "type": "string"
+        },
+        "finding_id": {
+          "minLength": 1,
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "message": {
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        },
+        "recommended_action": {
+          "minLength": 1,
+          "title": "Recommended Action",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "critical"
+          ],
+          "title": "Severity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "finding_id",
+        "dimension",
+        "severity",
+        "message",
+        "affected_count",
+        "recommended_action"
+      ],
+      "title": "HealthFinding",
+      "type": "object"
+    }
+  },
+  "$id": "https://apex-bi.local/contracts/data-health-report.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Transparent, weighted 0-100 Data Health Score report.",
+  "properties": {
+    "dataset_version_hash": {
+      "description": "Lowercase SHA-256 hex digest.",
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Dataset Version Hash",
+      "type": "string"
+    },
+    "dimensions": {
+      "items": {
+        "$ref": "#/$defs/HealthDimension"
+      },
+      "maxItems": 5,
+      "minItems": 5,
+      "title": "Dimensions",
+      "type": "array"
+    },
+    "evaluated_at": {
+      "description": "ISO-8601 timestamp with timezone offset or Z suffix.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|[+-]\\d{2}:\\d{2})$",
+      "title": "Evaluated At",
+      "type": "string"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/HealthFinding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "grade": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "F"
+      ],
+      "title": "Grade",
+      "type": "string"
+    },
+    "overall_score": {
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Overall Score",
+      "type": "number"
+    },
+    "workspace_id": {
+      "minLength": 1,
+      "title": "Workspace Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "workspace_id",
+    "dataset_version_hash",
+    "overall_score",
+    "grade",
+    "dimensions",
+    "evaluated_at"
+  ],
+  "title": "DataHealthReport",
+  "type": "object"
+}

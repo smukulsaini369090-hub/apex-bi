@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Ruff, Pytest, Bandit)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.7.x"
+
+      - name: Set up Python 3.13
+        run: uv python install 3.13
+
+      - name: Install API dependencies
+        run: uv sync --directory apps/api --frozen
+
+      - name: Check formatting (ruff format)
+        run: uv run --directory apps/api ruff format --check .
+
+      - name: Lint backend (ruff check)
+        run: uv run --directory apps/api ruff check .
+
+      - name: Run Pytest suite (excluding live_llm)
+        run: uv run --directory apps/api pytest -v -m "not live_llm"
+
+      - name: Run Bandit SAST (fail on High severity)
+        run: |
+          uvx bandit -r apps/api -ll -x apps/api/tests,apps/api/.venv -f json -o /tmp/bandit.json || true
+          python3 - <<'PY'
+          import json, sys
+          data = json.load(open("/tmp/bandit.json"))
+          results = data.get("results", [])
+          high = [r for r in results if r.get("issue_severity") == "HIGH"]
+          print(f"Bandit High={len(high)} Total={len(results)}")
+          if high:
+              for r in high:
+                  print(r.get("filename"), r.get("line_number"), r.get("test_id"), r.get("issue_text"))
+              sys.exit(1)
+          PY
+
+  frontend:
+    name: Frontend & Contracts (Zod, Vitest, Build, Purity)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install workspace dependencies
+        run: npm ci
+
+      - name: Run canonical contract parity tests
+        run: npm run test:contracts
+
+      - name: Run Vitest unit & component tests
+        run: npm run test:web
+
+      - name: Typecheck contracts and web app
+        run: npm run typecheck
+
+      - name: Lint web app (ESLint)
+        run: npm run lint
+
+      - name: Build production Next.js 16 bundle
+        env:
+          NEXT_PUBLIC_API_BASE_URL: https://example.invalid
+        run: npm run build
+
+      - name: Run 5-metric frontend purity scan
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          root = pathlib.Path("apps/web/src")
+          raw_re = re.compile(r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(")
+          danger_re = re.compile(r"dangerouslySetInnerHTML|@ts-ignore|@ts-nocheck")
+          any_re = re.compile(r":\s*any\b|\bas\s+any\b|<any>|\bany\[\]")
+          contain_re = re.compile(r"containLabel\s*:")
+          tw_re = re.compile(r"\b(?:bg|text|border|ring|fill|stroke)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)(?:-\d{2,3})?(?:/\d+)?\b")
+          counts = {"raw": 0, "danger": 0, "any": 0, "contain": 0, "tw": 0}
+          files = [p for p in root.rglob("*") if p.suffix in {".ts", ".tsx", ".css"}]
+          for p in files:
+              is_test = "__tests__" in p.parts or ".test." in p.name
+              for i, ln in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+                  if raw_re.search(ln):
+                      counts["raw"] += 1; print("RAW:", p, i)
+                  if danger_re.search(ln):
+                      counts["danger"] += 1; print("DANGER:", p, i)
+                  if not is_test and any_re.search(ln):
+                      counts["any"] += 1; print("ANY:", p, i)
+                  if not is_test and contain_re.search(ln):
+                      counts["contain"] += 1; print("CONTAIN:", p, i)
+                  if tw_re.search(ln):
+                      counts["tw"] += 1; print("TW:", p, i)
+          print(f"SCANNED={len(files)} COUNTS={counts}")
+          if any(counts.values()):
+              sys.exit(1)
+          PY

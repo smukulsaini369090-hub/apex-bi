@@ -1,0 +1,143 @@
+{
+  "$defs": {
+    "GlobalFilter": {
+      "additionalProperties": false,
+      "description": "Parameterized cross-filter pill propagated across dashboard queries.",
+      "properties": {
+        "column": {
+          "minLength": 1,
+          "title": "Column",
+          "type": "string"
+        },
+        "operator": {
+          "enum": [
+            "eq",
+            "neq",
+            "in",
+            "not_in",
+            "gt",
+            "gte",
+            "lt",
+            "lte",
+            "between",
+            "contains"
+          ],
+          "title": "Operator",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "column",
+        "operator",
+        "values"
+      ],
+      "title": "GlobalFilter",
+      "type": "object"
+    }
+  },
+  "$id": "https://apex-bi.local/contracts/query-request.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Validated analytical SQL query request sent to the DuckDB sandbox.",
+  "properties": {
+    "active_filters": {
+      "items": {
+        "$ref": "#/$defs/GlobalFilter"
+      },
+      "title": "Active Filters",
+      "type": "array"
+    },
+    "limit": {
+      "default": 1000,
+      "maximum": 10000,
+      "minimum": 1,
+      "title": "Limit",
+      "type": "integer"
+    },
+    "params": {
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Params",
+      "type": "array"
+    },
+    "sql": {
+      "maxLength": 20000,
+      "minLength": 1,
+      "title": "Sql",
+      "type": "string"
+    },
+    "target_view": {
+      "default": "dataset_cleaned",
+      "enum": [
+        "dataset_cleaned",
+        "dataset_raw"
+      ],
+      "title": "Target View",
+      "type": "string"
+    },
+    "timeout_ms": {
+      "default": 15000,
+      "maximum": 60000,
+      "minimum": 100,
+      "title": "Timeout Ms",
+      "type": "integer"
+    },
+    "use_cache": {
+      "default": true,
+      "title": "Use Cache",
+      "type": "boolean"
+    },
+    "workspace_id": {
+      "minLength": 1,
+      "title": "Workspace Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "workspace_id",
+    "sql"
+  ],
+  "title": "QueryRequest",
+  "type": "object"
+}

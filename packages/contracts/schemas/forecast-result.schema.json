@@ -1,0 +1,263 @@
+{
+  "$defs": {
+    "ForecastBacktest": {
+      "additionalProperties": false,
+      "description": "Holdout accuracy metrics describing forecast reliability.",
+      "properties": {
+        "holdout_periods": {
+          "minimum": 1,
+          "title": "Holdout Periods",
+          "type": "integer"
+        },
+        "mae": {
+          "minimum": 0.0,
+          "title": "Mae",
+          "type": "number"
+        },
+        "mape": {
+          "minimum": 0.0,
+          "title": "Mape",
+          "type": "number"
+        },
+        "rmse": {
+          "minimum": 0.0,
+          "title": "Rmse",
+          "type": "number"
+        }
+      },
+      "required": [
+        "holdout_periods",
+        "mape",
+        "rmse",
+        "mae"
+      ],
+      "title": "ForecastBacktest",
+      "type": "object"
+    },
+    "ForecastPoint": {
+      "additionalProperties": false,
+      "description": "Predicted time-series point with strictly ordered confidence bounds.",
+      "properties": {
+        "lower_80": {
+          "title": "Lower 80",
+          "type": "number"
+        },
+        "lower_95": {
+          "title": "Lower 95",
+          "type": "number"
+        },
+        "point": {
+          "title": "Point",
+          "type": "number"
+        },
+        "timestamp": {
+          "minLength": 1,
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "upper_80": {
+          "title": "Upper 80",
+          "type": "number"
+        },
+        "upper_95": {
+          "title": "Upper 95",
+          "type": "number"
+        }
+      },
+      "required": [
+        "timestamp",
+        "point",
+        "lower_80",
+        "upper_80",
+        "lower_95",
+        "upper_95"
+      ],
+      "title": "ForecastPoint",
+      "type": "object"
+    },
+    "LineageMeta": {
+      "additionalProperties": false,
+      "description": "Mandatory deterministic execution lineage attached to every analytical output.",
+      "properties": {
+        "cache_hit": {
+          "title": "Cache Hit",
+          "type": "boolean"
+        },
+        "code": {
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "code_language": {
+          "enum": [
+            "sql",
+            "python"
+          ],
+          "title": "Code Language",
+          "type": "string"
+        },
+        "dataset_version_hash": {
+          "description": "Lowercase SHA-256 hex digest.",
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Dataset Version Hash",
+          "type": "string"
+        },
+        "engine": {
+          "enum": [
+            "duckdb",
+            "polars",
+            "python_sandbox",
+            "statsmodels",
+            "sklearn",
+            "composite"
+          ],
+          "title": "Engine",
+          "type": "string"
+        },
+        "executed_at": {
+          "description": "ISO-8601 timestamp with timezone offset or Z suffix.",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Executed At",
+          "type": "string"
+        },
+        "execution_ms": {
+          "minimum": 0.0,
+          "title": "Execution Ms",
+          "type": "number"
+        },
+        "nulls_excluded": {
+          "minimum": 0,
+          "title": "Nulls Excluded",
+          "type": "integer"
+        },
+        "query_id": {
+          "minLength": 1,
+          "title": "Query Id",
+          "type": "string"
+        },
+        "rows_returned": {
+          "minimum": 0,
+          "title": "Rows Returned",
+          "type": "integer"
+        },
+        "rows_scanned": {
+          "minimum": 0,
+          "title": "Rows Scanned",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "query_id",
+        "engine",
+        "code",
+        "code_language",
+        "rows_scanned",
+        "rows_returned",
+        "nulls_excluded",
+        "execution_ms",
+        "dataset_version_hash",
+        "cache_hit",
+        "executed_at"
+      ],
+      "title": "LineageMeta",
+      "type": "object"
+    },
+    "TimeSeriesPoint": {
+      "additionalProperties": false,
+      "description": "Observed historical time-series data point.",
+      "properties": {
+        "timestamp": {
+          "minLength": 1,
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "timestamp",
+        "value"
+      ],
+      "title": "TimeSeriesPoint",
+      "type": "object"
+    }
+  },
+  "$id": "https://apex-bi.local/contracts/forecast-result.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Deterministic statistical time-series forecast result.",
+  "properties": {
+    "backtest": {
+      "$ref": "#/$defs/ForecastBacktest"
+    },
+    "forecast": {
+      "items": {
+        "$ref": "#/$defs/ForecastPoint"
+      },
+      "minItems": 1,
+      "title": "Forecast",
+      "type": "array"
+    },
+    "forecast_id": {
+      "minLength": 1,
+      "title": "Forecast Id",
+      "type": "string"
+    },
+    "historical": {
+      "items": {
+        "$ref": "#/$defs/TimeSeriesPoint"
+      },
+      "title": "Historical",
+      "type": "array"
+    },
+    "horizon_periods": {
+      "minimum": 1,
+      "title": "Horizon Periods",
+      "type": "integer"
+    },
+    "lineage": {
+      "$ref": "#/$defs/LineageMeta"
+    },
+    "metric_column": {
+      "minLength": 1,
+      "title": "Metric Column",
+      "type": "string"
+    },
+    "model_used": {
+      "enum": [
+        "holt_winters",
+        "sarimax",
+        "linear_seasonal",
+        "naive_drift"
+      ],
+      "title": "Model Used",
+      "type": "string"
+    },
+    "time_column": {
+      "minLength": 1,
+      "title": "Time Column",
+      "type": "string"
+    },
+    "workspace_id": {
+      "minLength": 1,
+      "title": "Workspace Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "forecast_id",
+    "workspace_id",
+    "metric_column",
+    "time_column",
+    "horizon_periods",
+    "model_used",
+    "backtest",
+    "historical",
+    "forecast",
+    "lineage"
+  ],
+  "title": "ForecastResult",
+  "type": "object"
+}

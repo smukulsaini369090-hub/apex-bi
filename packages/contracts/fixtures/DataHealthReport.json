@@ -1,0 +1,135 @@
+{
+  "contract": "DataHealthReport",
+  "valid": [
+    {
+      "name": "weighted_health_score",
+      "payload": {
+        "workspace_id": "ws-001",
+        "dataset_version_hash": "a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4",
+        "overall_score": 84.6,
+        "grade": "B",
+        "dimensions": [
+          {
+            "name": "completeness",
+            "score": 92.0,
+            "weight": 0.25,
+            "summary": "Low null rate.",
+            "affected_columns": [
+              "region"
+            ]
+          },
+          {
+            "name": "consistency",
+            "score": 74.0,
+            "weight": 0.2,
+            "summary": "Mixed date formats.",
+            "affected_columns": [
+              "order_date"
+            ]
+          },
+          {
+            "name": "uniqueness",
+            "score": 88.0,
+            "weight": 0.2,
+            "summary": "3% duplicate rows.",
+            "affected_columns": [
+              "order_id"
+            ]
+          },
+          {
+            "name": "validity",
+            "score": 81.0,
+            "weight": 0.2,
+            "summary": "Currency strings in metric.",
+            "affected_columns": [
+              "gross_revenue"
+            ]
+          },
+          {
+            "name": "timeliness",
+            "score": 86.0,
+            "weight": 0.15,
+            "summary": "Two calendar gaps.",
+            "affected_columns": [
+              "order_date"
+            ]
+          }
+        ],
+        "findings": [
+          {
+            "finding_id": "f-001",
+            "dimension": "uniqueness",
+            "severity": "warning",
+            "column_name": "order_id",
+            "message": "Detected 750 exact duplicate rows.",
+            "affected_count": 750,
+            "recommended_action": "Enable deduplication step in CleaningRecipe."
+          }
+        ],
+        "evaluated_at": "2026-12-31T13:00:00Z"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "score_over_100",
+      "payload": {
+        "workspace_id": "ws-001",
+        "dataset_version_hash": "a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4",
+        "overall_score": 105.0,
+        "grade": "A",
+        "dimensions": [
+          {
+            "name": "completeness",
+            "score": 90.0,
+            "weight": 0.2,
+            "summary": "ok"
+          },
+          {
+            "name": "consistency",
+            "score": 90.0,
+            "weight": 0.2,
+            "summary": "ok"
+          },
+          {
+            "name": "uniqueness",
+            "score": 90.0,
+            "weight": 0.2,
+            "summary": "ok"
+          },
+          {
+            "name": "validity",
+            "score": 90.0,
+            "weight": 0.2,
+            "summary": "ok"
+          },
+          {
+            "name": "timeliness",
+            "score": 90.0,
+            "weight": 0.2,
+            "summary": "ok"
+          }
+        ],
+        "evaluated_at": "2026-12-31T13:00:00Z"
+      }
+    },
+    {
+      "name": "wrong_dimension_count",
+      "payload": {
+        "workspace_id": "ws-001",
+        "dataset_version_hash": "a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4",
+        "overall_score": 80.0,
+        "grade": "B",
+        "dimensions": [
+          {
+            "name": "completeness",
+            "score": 80.0,
+            "weight": 1.0,
+            "summary": "only one"
+          }
+        ],
+        "evaluated_at": "2026-12-31T13:00:00Z"
+      }
+    }
+  ]
+}

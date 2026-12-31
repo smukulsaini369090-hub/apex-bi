@@ -1,0 +1,66 @@
+{
+  "$id": "https://apex-bi.local/contracts/a-i-settings-test-request.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Request payload to probe Gemini or OpenAI-compatible credentials before saving.",
+  "properties": {
+    "api_keys": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Api Keys",
+      "type": "array"
+    },
+    "base_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Base Url"
+    },
+    "fast_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Fast Model"
+    },
+    "provider": {
+      "enum": [
+        "gemini",
+        "openai_compat"
+      ],
+      "title": "Provider",
+      "type": "string"
+    },
+    "reasoning_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reasoning Model"
+    }
+  },
+  "required": [
+    "provider"
+  ],
+  "title": "AISettingsTestRequest",
+  "type": "object"
+}

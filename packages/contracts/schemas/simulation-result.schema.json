@@ -1,0 +1,300 @@
+{
+  "$defs": {
+    "LineageMeta": {
+      "additionalProperties": false,
+      "description": "Mandatory deterministic execution lineage attached to every analytical output.",
+      "properties": {
+        "cache_hit": {
+          "title": "Cache Hit",
+          "type": "boolean"
+        },
+        "code": {
+          "minLength": 1,
+          "title": "Code",
+          "type": "string"
+        },
+        "code_language": {
+          "enum": [
+            "sql",
+            "python"
+          ],
+          "title": "Code Language",
+          "type": "string"
+        },
+        "dataset_version_hash": {
+          "description": "Lowercase SHA-256 hex digest.",
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Dataset Version Hash",
+          "type": "string"
+        },
+        "engine": {
+          "enum": [
+            "duckdb",
+            "polars",
+            "python_sandbox",
+            "statsmodels",
+            "sklearn",
+            "composite"
+          ],
+          "title": "Engine",
+          "type": "string"
+        },
+        "executed_at": {
+          "description": "ISO-8601 timestamp with timezone offset or Z suffix.",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|[+-]\\d{2}:\\d{2})$",
+          "title": "Executed At",
+          "type": "string"
+        },
+        "execution_ms": {
+          "minimum": 0.0,
+          "title": "Execution Ms",
+          "type": "number"
+        },
+        "nulls_excluded": {
+          "minimum": 0,
+          "title": "Nulls Excluded",
+          "type": "integer"
+        },
+        "query_id": {
+          "minLength": 1,
+          "title": "Query Id",
+          "type": "string"
+        },
+        "rows_returned": {
+          "minimum": 0,
+          "title": "Rows Returned",
+          "type": "integer"
+        },
+        "rows_scanned": {
+          "minimum": 0,
+          "title": "Rows Scanned",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "query_id",
+        "engine",
+        "code",
+        "code_language",
+        "rows_scanned",
+        "rows_returned",
+        "nulls_excluded",
+        "execution_ms",
+        "dataset_version_hash",
+        "cache_hit",
+        "executed_at"
+      ],
+      "title": "LineageMeta",
+      "type": "object"
+    },
+    "SimulationDriverInfo": {
+      "additionalProperties": false,
+      "description": "Auto-detected numeric driver metadata and mathematical role.",
+      "properties": {
+        "baseline_mean": {
+          "title": "Baseline Mean",
+          "type": "number"
+        },
+        "column": {
+          "minLength": 1,
+          "title": "Column",
+          "type": "string"
+        },
+        "current_delta_pct": {
+          "maximum": 100.0,
+          "minimum": -50.0,
+          "title": "Current Delta Pct",
+          "type": "number"
+        },
+        "elasticity": {
+          "title": "Elasticity",
+          "type": "number"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "multiplicative",
+            "discount",
+            "additive_cost",
+            "additive_revenue",
+            "empirical"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "column",
+        "label",
+        "baseline_mean",
+        "elasticity",
+        "role",
+        "current_delta_pct"
+      ],
+      "title": "SimulationDriverInfo",
+      "type": "object"
+    },
+    "SimulationKpiDelta": {
+      "additionalProperties": false,
+      "description": "Baseline vs. simulated KPI comparison with exact deltas.",
+      "properties": {
+        "baseline": {
+          "title": "Baseline",
+          "type": "number"
+        },
+        "delta_abs": {
+          "title": "Delta Abs",
+          "type": "number"
+        },
+        "delta_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delta Pct"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "metric": {
+          "minLength": 1,
+          "title": "Metric",
+          "type": "string"
+        },
+        "simulated": {
+          "title": "Simulated",
+          "type": "number"
+        }
+      },
+      "required": [
+        "metric",
+        "label",
+        "baseline",
+        "simulated",
+        "delta_abs"
+      ],
+      "title": "SimulationKpiDelta",
+      "type": "object"
+    },
+    "SimulationSeriesPoint": {
+      "additionalProperties": false,
+      "description": "Aligned baseline vs. simulated time-series curve point.",
+      "properties": {
+        "baseline": {
+          "title": "Baseline",
+          "type": "number"
+        },
+        "simulated": {
+          "title": "Simulated",
+          "type": "number"
+        },
+        "timestamp": {
+          "minLength": 1,
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "timestamp",
+        "baseline",
+        "simulated"
+      ],
+      "title": "SimulationSeriesPoint",
+      "type": "object"
+    }
+  },
+  "$id": "https://apex-bi.local/contracts/simulation-result.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Deterministic What-If scenario result with explicit mathematical basis.",
+  "properties": {
+    "drivers": {
+      "items": {
+        "$ref": "#/$defs/SimulationDriverInfo"
+      },
+      "title": "Drivers",
+      "type": "array"
+    },
+    "execution_ms": {
+      "minimum": 0.0,
+      "title": "Execution Ms",
+      "type": "number"
+    },
+    "formula_description": {
+      "minLength": 1,
+      "title": "Formula Description",
+      "type": "string"
+    },
+    "kpis": {
+      "items": {
+        "$ref": "#/$defs/SimulationKpiDelta"
+      },
+      "title": "Kpis",
+      "type": "array"
+    },
+    "lineage": {
+      "$ref": "#/$defs/LineageMeta"
+    },
+    "row_count": {
+      "minimum": 0,
+      "title": "Row Count",
+      "type": "integer"
+    },
+    "series": {
+      "items": {
+        "$ref": "#/$defs/SimulationSeriesPoint"
+      },
+      "title": "Series",
+      "type": "array"
+    },
+    "simulation_id": {
+      "minLength": 1,
+      "title": "Simulation Id",
+      "type": "string"
+    },
+    "simulation_mode": {
+      "enum": [
+        "exact_algebraic",
+        "empirical_elasticity"
+      ],
+      "title": "Simulation Mode",
+      "type": "string"
+    },
+    "target_metric": {
+      "minLength": 1,
+      "title": "Target Metric",
+      "type": "string"
+    },
+    "workspace_id": {
+      "minLength": 1,
+      "title": "Workspace Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "simulation_id",
+    "workspace_id",
+    "target_metric",
+    "simulation_mode",
+    "formula_description",
+    "drivers",
+    "kpis",
+    "series",
+    "row_count",
+    "execution_ms",
+    "lineage"
+  ],
+  "title": "SimulationResult",
+  "type": "object"
+}
