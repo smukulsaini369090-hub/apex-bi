@@ -1,0 +1,25 @@
+# Secrets & local runtime state (never upload to Vercel)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+data/
+apps/api/
+docs/
+.git/
+.github/
+.agent/
+.agents/
+scripts/
+node_modules/
+apps/web/node_modules/
+apps/web/.next/
+apps/web/test-results/
+apps/web/playwright-report/
+packages/contracts/ts/node_modules/
+*.log
+*.duckdb
+*.sqlite
+*.parquet
