@@ -9,7 +9,7 @@
 
 **Institutional-grade, local-first, zero-cost AI Analytics & Business Intelligence** built on **Next.js 16**, **React 19**, **FastAPI**, **DuckDB 2.0**, **Polars 2.2**, **Apache ECharts 6**, and the official **`google-genai` v3 SDK** (plus interchangeable OpenAI-compatible adapters).
 
-- **Live Frontend Preview (Vercel):** _Link added after deployment_
+- **Live Frontend Preview (Vercel):** [https://apex-bi.vercel.app](https://apex-bi.vercel.app)
 - **Release:** [v1.0.0](https://github.com/smukulsaini369090-hub/apex-bi/releases/tag/v1.0.0)
 - **Visual Spec:** [`DESIGN.md`](DESIGN.md) — 3-tier OKLCH **Obsidian OLED Dark** & **Porcelain Light** themes (`0` raw hex/rgb/hsl, WCAG 2.2 AA verified).
 
