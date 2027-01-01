@@ -4,9 +4,11 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { RefreshCw, Server } from "lucide-react";
 import { HealthResponseSchema, type HealthResponse } from "@apex-bi/contracts";
 import {
+  buildApiHeaders,
   getApiBaseUrl,
   getRuntimeApiSnapshot,
   isHostedPreviewMode,
+  setDetectedPublicMode,
   subscribeApiConfig,
 } from "@/lib/api/runtimeConfig";
 import { useWorkspaceStore } from "@/store/workspaceStore";
@@ -21,10 +23,14 @@ async function fetchHealthState(baseUrl: string, signal: AbortSignal): Promise<F
   try {
     const response = await fetch(`${baseUrl}/health`, {
       method: "GET",
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json", ...buildApiHeaders(false) },
       signal,
       cache: "no-store",
     });
+    const publicHdr = response.headers.get("X-Apex-Public-Mode");
+    if (publicHdr === "true" || publicHdr === "false") {
+      setDetectedPublicMode(publicHdr === "true");
+    }
     if (!response.ok) {
       return {
         status: "error",

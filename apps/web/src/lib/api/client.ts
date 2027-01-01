@@ -30,7 +30,7 @@ import {
   type VerifiedQueryResult,
 } from "@apex-bi/contracts";
 import { z } from "zod";
-import { getApiBaseUrl } from "./runtimeConfig";
+import { buildApiHeaders, getApiBaseUrl, setDetectedPublicMode } from "./runtimeConfig";
 import {
   AnomaliesResponseSchema,
   AnomalyRootCauseResponseSchema,
@@ -88,11 +88,16 @@ async function fetchValidatedJson<TSchema extends z.ZodType>(
       ...init,
       headers: {
         Accept: "application/json",
+        ...buildApiHeaders(false),
         ...(init?.headers ?? {}),
       },
       cache: "no-store",
       signal: init?.signal ?? controller.signal,
     });
+    const publicHdr = response.headers.get("X-Apex-Public-Mode");
+    if (publicHdr === "true" || publicHdr === "false") {
+      setDetectedPublicMode(publicHdr === "true");
+    }
 
     if (!response.ok) {
       let message = `Request failed with HTTP ${response.status}.`;
@@ -229,7 +234,7 @@ export async function downloadWorkspaceExport(
       `${getApiBaseUrl()}/api/v1/workspaces/${encodeURIComponent(workspaceId)}/export/${format}`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...buildApiHeaders(false) },
         body: JSON.stringify(body),
         signal: controller.signal,
       },
@@ -280,6 +285,9 @@ export function uploadDatasetWithProgress(
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `${getApiBaseUrl()}/api/v1/workspaces/upload`, true);
     xhr.setRequestHeader("Accept", "application/json");
+    for (const [k, v] of Object.entries(buildApiHeaders(false))) {
+      xhr.setRequestHeader(k, v);
+    }
     xhr.timeout = 120_000;
 
     if (options?.onProgress) {

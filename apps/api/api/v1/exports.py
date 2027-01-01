@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from contracts.models import AnomalyPoint, GlobalFilter, TargetView
 from core.config import Settings
+from core.public_mode import resolve_workspace_root
 from engine.errors import InvalidRequestError
 from engine.exports import build_pdf_report, build_pptx_deck, export_dataset_bytes
 from engine.storage import WorkspacePaths
@@ -47,7 +48,7 @@ async def export_workspace_pdf(
 ) -> Response:
     """Export institutional multi-page boardroom PDF report with lineage appendix."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     anomalies = body.anomalies if body else None
     payload, content_disp = await asyncio.to_thread(build_pdf_report, paths, anomalies=anomalies)
     return Response(
@@ -68,7 +69,7 @@ async def export_workspace_pptx(
 ) -> Response:
     """Export 16:9 widescreen executive PowerPoint deck with lineage appendix."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     anomalies = body.anomalies if body else None
     payload, content_disp = await asyncio.to_thread(build_pptx_deck, paths, anomalies=anomalies)
     return Response(
@@ -92,7 +93,7 @@ async def export_workspace_data(
     if fmt not in ("csv", "xlsx", "parquet"):
         raise InvalidRequestError(f"Unsupported export format '{fmt}'.")
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     view = body.target_view if body else "dataset_cleaned"
     filters = body.active_filters if body else []
     payload, media_type, content_disp = await asyncio.to_thread(

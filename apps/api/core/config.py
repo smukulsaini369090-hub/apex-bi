@@ -29,6 +29,12 @@ class Settings(BaseSettings):
 
     apex_workspace_root: Path = Path("./data/workspaces")
     apex_max_upload_mb: int = Field(default=250, ge=1, le=2048)
+    apex_public_mode: bool = False
+    apex_public_max_upload_mb: int = Field(default=50, ge=1, le=500)
+    apex_public_session_ttl_hours: int = Field(default=24, ge=1, le=168)
+    apex_public_rate_per_min: int = Field(default=120, ge=10, le=1000)
+    apex_public_ai_per_min: int = Field(default=15, ge=1, le=120)
+    apex_public_upload_per_min: int = Field(default=10, ge=1, le=60)
     apex_sql_timeout_ms: int = Field(default=15000, ge=100, le=60000)
     apex_sql_max_rows: int = Field(default=10000, ge=1, le=100000)
     apex_python_timeout_sec: int = Field(default=15, ge=1, le=120)

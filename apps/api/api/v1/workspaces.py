@@ -28,6 +28,7 @@ from contracts.models import (
     VerifiedQueryResult,
 )
 from core.config import Settings
+from core.public_mode import resolve_effective_upload_limit_mb, resolve_workspace_root
 from engine.cleaner import apply_recipe_atomic, generate_default_recipe
 from engine.errors import (
     ApexError,
@@ -299,7 +300,7 @@ def _cleanup_dir(paths: WorkspacePaths) -> None:
 @router.get("", response_model=list[WorkspaceSummary])
 async def get_workspaces(request: Request) -> list[WorkspaceSummary]:
     cfg = _get_settings(request)
-    rows = await asyncio.to_thread(list_workspaces, cfg.resolved_workspace_root)
+    rows = await asyncio.to_thread(list_workspaces, resolve_workspace_root(request, cfg))
     return [WorkspaceSummary.model_validate(row) for row in rows]
 
 
@@ -347,9 +348,9 @@ async def load_sample_dataset(
         )
 
     cfg = _get_settings(request)
-    max_bytes = cfg.apex_max_upload_mb * 1024 * 1024
+    max_bytes = resolve_effective_upload_limit_mb(cfg) * 1024 * 1024
     workspace_id = generate_workspace_id()
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     paths.ensure_dirs()
 
     staged_copy = paths.staging_dir / filename
@@ -405,7 +406,7 @@ async def load_sample_dataset(
 async def get_workspace_detail(request: Request, workspace_id: str) -> WorkspaceSummary:
     """Return enriched metadata for one local workspace."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     summary = await asyncio.to_thread(get_workspace_summary, paths)
     return WorkspaceSummary.model_validate(summary)
 
@@ -418,7 +419,7 @@ async def patch_workspace_name(
 ) -> WorkspaceSummary:
     """Rename a saved workspace display label safely."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     summary = await asyncio.to_thread(rename_workspace, paths, new_name=body.dataset_name)
     return WorkspaceSummary.model_validate(summary)
 
@@ -427,7 +428,7 @@ async def patch_workspace_name(
 async def remove_workspace(request: Request, workspace_id: str) -> WorkspaceDeleteResponse:
     """Delete a local workspace directory and metadata cleanly on Windows."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     await asyncio.to_thread(delete_workspace, paths)
     return WorkspaceDeleteResponse(workspace_id=paths.workspace_id, deleted=True)
 
@@ -443,9 +444,9 @@ async def upload_dataset(
 ) -> WorkspaceUploadResponse:
     """Stream upload through fail-closed checks, ingest, profile, and auto-clean."""
     cfg = _get_settings(request)
-    max_bytes = cfg.apex_max_upload_mb * 1024 * 1024
+    max_bytes = resolve_effective_upload_limit_mb(cfg) * 1024 * 1024
     workspace_id = generate_workspace_id()
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     paths.ensure_dirs()
 
     sheet_names: list[str] | None = None
@@ -526,7 +527,7 @@ async def upload_dataset(
 @router.get("/{workspace_id}/sheets", response_model=SheetsInfoResponse)
 async def get_workspace_sheets(request: Request, workspace_id: str) -> SheetsInfoResponse:
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     meta = await asyncio.to_thread(load_workspace_meta, paths)
     available = json.loads(str(meta["available_sheets_json"]))
     if not available and paths.source_xlsx.is_file():
@@ -546,7 +547,7 @@ async def select_workspace_sheet(
 ) -> WorkspaceUploadResponse:
     """Re-ingest a selected sheet (or merged sheet subset) from saved XLSX source."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
 
     def _switch() -> WorkspaceUploadResponse:
         meta = load_workspace_meta(paths)
@@ -580,7 +581,7 @@ async def get_workspace_profile(
     view: Literal["cleaned", "raw"] = Query(default="cleaned"),
 ) -> DatasetProfile:
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     meta = await asyncio.to_thread(load_workspace_meta, paths)
     key = (
         "profile_cleaned_json"
@@ -597,7 +598,7 @@ async def get_workspace_health(
     view: Literal["cleaned", "raw"] = Query(default="cleaned"),
 ) -> DataHealthReport:
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     meta = await asyncio.to_thread(load_workspace_meta, paths)
     key = (
         "health_cleaned_json"
@@ -610,7 +611,7 @@ async def get_workspace_health(
 @router.get("/{workspace_id}/recipe", response_model=CleaningRecipe)
 async def get_workspace_recipe(request: Request, workspace_id: str) -> CleaningRecipe:
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     meta = await asyncio.to_thread(load_workspace_meta, paths)
     if not meta.get("recipe_json"):
         raise InvalidRequestError("No cleaning recipe has been generated for this workspace.")
@@ -625,7 +626,7 @@ async def apply_workspace_cleaning(
 ) -> CleaningApplyResponse:
     """Re-materialize cleaned.parquet atomically with toggled/updated recipe steps."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
 
     def _apply() -> CleaningApplyResponse:
         meta = load_workspace_meta(paths)
@@ -699,7 +700,7 @@ async def get_workspace_rows(
 ) -> VerifiedQueryResult:
     """Paginate, sort, and search dataset rows via short-lived ephemeral DuckDB connection."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
 
     def _query_rows() -> VerifiedQueryResult:
         meta = load_workspace_meta(paths)

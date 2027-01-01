@@ -4,22 +4,20 @@ services:
     runtime: docker
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
-    plan: starter
+    plan: free
     region: oregon
     healthCheckPath: /health
-    disk:
-      name: apex-bi-workspaces
-      mountPath: /app/data/workspaces
-      sizeGB: 10
     envVars:
       - key: APEX_ENV
         value: production
+      - key: APEX_PUBLIC_MODE
+        value: "true"
       - key: APEX_LOG_LEVEL
         value: INFO
       - key: APEX_WORKSPACE_ROOT
         value: /app/data/workspaces
       - key: APEX_CORS_ORIGINS
-        sync: false
+        value: https://apex-bi.vercel.app
       - key: LLM_PROVIDER
         value: gemini
       - key: GEMINI_API_KEY
@@ -29,7 +27,9 @@ services:
       - key: GEMINI_REASONING_MODEL
         value: gemini-3.5-flash-lite
       - key: APEX_MAX_UPLOAD_MB
-        value: "250"
+        value: "50"
+      - key: APEX_PUBLIC_MAX_UPLOAD_MB
+        value: "50"
       - key: APEX_SQL_TIMEOUT_MS
         value: "15000"
       - key: APEX_PYTHON_TIMEOUT_SEC

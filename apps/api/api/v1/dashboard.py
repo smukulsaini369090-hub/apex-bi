@@ -15,6 +15,7 @@ from ai.provider import LLMProvider, get_llm_provider
 from ai.schemas import DashboardEnvelope, FactCheckReport
 from contracts.models import ChartSpec, DashboardSpec, GlobalFilter, KPISpec
 from core.config import Settings
+from core.public_mode import resolve_byok_gemini_provider, resolve_workspace_root
 from engine.cross_filter import TimeGranularityDrill, recompute_dashboard_with_filters
 from engine.errors import WorkspaceNotFoundError
 from engine.storage import (
@@ -63,7 +64,11 @@ def _resolve_provider(request: Request) -> LLMProvider:
     override: LLMProvider | None = getattr(request.app.state, "llm_provider_override", None)
     if override is not None:
         return override
-    return get_llm_provider(_get_settings(request))
+    cfg = _get_settings(request)
+    byok = resolve_byok_gemini_provider(request, cfg)
+    if byok is not None:
+        return byok
+    return get_llm_provider(cfg)
 
 
 def _encode_sse_frame(event: str, data: dict[str, object]) -> str:
@@ -78,7 +83,7 @@ async def generate_dashboard_sse(
 ) -> StreamingResponse | JSONResponse:
     """Run the 5-stage autonomous pipeline with keepalives & duplicate-build guard."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     # Fail closed immediately (404 / 503) before starting SSE stream if workspace or LLM missing.
     await asyncio.to_thread(paths.require_exists)
     provider = _resolve_provider(request)
@@ -147,7 +152,7 @@ async def generate_dashboard_sse(
 async def get_workspace_dashboard(request: Request, workspace_id: str) -> DashboardEnvelope:
     """Return the persisted DashboardSpec with stale-version hash detection."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
 
     def _load() -> DashboardEnvelope:
         meta = load_workspace_meta(paths)
@@ -187,7 +192,7 @@ async def filter_workspace_dashboard(
 ) -> DashboardFilterResponse:
     """Recompute KPIs, charts, and pinned widgets concurrently using parameterized filters."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
 
     def _load_state() -> tuple[DashboardSpec | None, list[ChartSpec]]:
         saved = load_dashboard_spec(paths)

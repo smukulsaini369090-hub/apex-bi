@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from contracts.models import QueryRequest, TargetView, VerifiedQueryResult
 from core.config import Settings
+from core.public_mode import resolve_workspace_root
 from engine.py_sandbox import execute_sandboxed_python
 from engine.sql_sandbox import execute_sandboxed_sql
 from engine.storage import WorkspacePaths
@@ -39,7 +40,7 @@ def _get_settings(request: Request) -> Settings:
 async def run_sql_query(request: Request, body: QueryRequest) -> VerifiedQueryResult:
     """Execute read-only AST-validated DuckDB SQL with mandatory LineageMeta."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, body.workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), body.workspace_id)
     effective_timeout = min(body.timeout_ms, cfg.apex_sql_timeout_ms)
     scoped_req = body.model_copy(update={"timeout_ms": effective_timeout})
 
@@ -56,7 +57,7 @@ async def run_sql_query(request: Request, body: QueryRequest) -> VerifiedQueryRe
 async def run_python_query(request: Request, body: PythonQueryRequest) -> VerifiedQueryResult:
     """Execute AST-allowlisted Python analytics in a stripped, RSS-guarded subprocess."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, body.workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), body.workspace_id)
     effective_timeout = min(body.timeout_sec, cfg.apex_python_timeout_sec)
     effective_mem = min(body.max_memory_mb, cfg.apex_python_max_memory_mb)
 

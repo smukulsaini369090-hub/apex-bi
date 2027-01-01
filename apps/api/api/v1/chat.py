@@ -16,6 +16,7 @@ from ai.copilot import ChartContext, stream_copilot_turn
 from ai.provider import LLMProvider, get_llm_provider
 from contracts.models import ChartSpec, ChatTurn, GlobalFilter
 from core.config import Settings
+from core.public_mode import resolve_byok_gemini_provider, resolve_workspace_root
 from engine.errors import WorkspaceNotFoundError
 from engine.storage import (
     WorkspacePaths,
@@ -67,7 +68,11 @@ def _resolve_provider(request: Request) -> LLMProvider:
     override: LLMProvider | None = getattr(request.app.state, "llm_provider_override", None)
     if override is not None:
         return override
-    return get_llm_provider(_get_settings(request))
+    cfg = _get_settings(request)
+    byok = resolve_byok_gemini_provider(request, cfg)
+    if byok is not None:
+        return byok
+    return get_llm_provider(cfg)
 
 
 def _encode_sse(event: str, data: dict[str, object]) -> str:
@@ -82,7 +87,7 @@ async def chat_with_data_sse(
 ) -> StreamingResponse:
     """Stream Copilot SSE turn backed by DuckDB/Python sandboxes and fact-checker."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     await asyncio.to_thread(paths.require_exists)
     provider = _resolve_provider(request)
     session_id = body.session_id or f"sess_{uuid.uuid4().hex[:10]}"
@@ -144,7 +149,7 @@ async def get_chat_history(
 ) -> list[ChatTurn]:
     """Load persisted Copilot conversation turns for the workspace."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     raw_turns = await asyncio.to_thread(
         load_chat_history,
         paths,
@@ -162,7 +167,7 @@ async def pin_chart_widget(
 ) -> PinWidgetResponse:
     """Persist a verified chat chart onto the dashboard so it survives reloads."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
 
     def _pin() -> PinWidgetResponse:
         paths.require_exists()
@@ -190,7 +195,7 @@ async def unpin_chart_widget(
 ) -> PinWidgetResponse:
     """Remove a pinned chart widget from the workspace."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
 
     def _unpin() -> PinWidgetResponse:
         removed = delete_pinned_widget(paths, chart_id=chart_id)

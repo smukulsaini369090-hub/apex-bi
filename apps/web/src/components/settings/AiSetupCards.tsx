@@ -31,6 +31,7 @@ import {
   saveAiSettings,
   testAiSettings,
 } from "@/lib/api/client";
+import { isPublicMode, setSessionGeminiKey } from "@/lib/api/runtimeConfig";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 
 const LOCAL_PRESETS = [
@@ -158,6 +159,37 @@ export function AiSetupCards({ onConnected, onContinueOffline, compact = false }
       const chosenFast = geminiFast.trim() || testRes.recommended_fast_model || undefined;
       const chosenReasoning =
         geminiReasoning.trim() || testRes.recommended_reasoning_model || chosenFast;
+      if (isPublicMode()) {
+        const primaryKey = keysToSave[0] ?? "";
+        setSessionGeminiKey(primaryKey);
+        const masked =
+          primaryKey.length > 8
+            ? `${primaryKey.slice(0, 4)}...${primaryKey.slice(-4)}`
+            : "****";
+        const tabStatus: AISettingsStatus = {
+          status: "connected",
+          source: "frontend",
+          provider: "gemini",
+          masked_keys: [masked],
+          key_count: 1,
+          base_url: null,
+          fast_model: chosenFast ?? null,
+          reasoning_model: chosenReasoning ?? null,
+          available_models: testRes.detected_models ?? [],
+          offline_features_ready: true,
+          ai_features_ready: true,
+        };
+        clearGeminiInputs();
+        setAiStatus(tabStatus);
+        setEditFastModel(tabStatus.fast_model ?? "");
+        setEditReasoningModel(tabStatus.reasoning_model ?? "");
+        setShowPicker(false);
+        toast.success("Google Gemini connected for this tab", {
+          description: "Key is stored only in browser session memory and never saved on the server.",
+        });
+        onConnected?.(tabStatus);
+        return;
+      }
       const saved = await saveAiSettings({
         provider: "gemini",
         api_keys: keysToSave,
@@ -294,6 +326,27 @@ export function AiSetupCards({ onConnected, onContinueOffline, compact = false }
   const handleDisconnect = async () => {
     setManageBusy(true);
     try {
+      if (isPublicMode()) {
+        setSessionGeminiKey(null);
+        const offlineStatus: AISettingsStatus = {
+          status: "offline_mode",
+          source: "none",
+          provider: "none",
+          masked_keys: [],
+          key_count: 0,
+          base_url: null,
+          fast_model: null,
+          reasoning_model: null,
+          available_models: [],
+          offline_features_ready: true,
+          ai_features_ready: false,
+        };
+        setAiStatus(offlineStatus);
+        setManageTestResult(null);
+        setShowPicker(false);
+        toast.success("Cleared browser-tab Gemini key.");
+        return;
+      }
       const next = await disconnectAiSettings();
       setAiStatus(next);
       setManageTestResult(null);

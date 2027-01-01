@@ -26,6 +26,13 @@ from api.v1.settings import router as settings_router
 from api.v1.workspaces import router as workspaces_router
 from core.config import Settings, get_settings
 from core.logging import configure_logging
+from core.public_mode import (
+    BYOK_GEMINI_HEADER,
+    SESSION_HEADER,
+    SlidingWindowLimiter,
+    client_rate_key,
+    evict_expired_sessions,
+)
 from engine.errors import ApexError
 
 APP_VERSION = "0.1.0"
@@ -66,12 +73,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         cfg.resolved_workspace_root.mkdir(parents=True, exist_ok=True)
+        if cfg.apex_public_mode:
+            evict_expired_sessions(cfg.resolved_workspace_root, cfg.apex_public_session_ttl_hours)
         logger.info(
             "apex_bi_api_started",
             extra={
                 "fields": {
                     "version": APP_VERSION,
                     "env": cfg.apex_env,
+                    "public_mode": cfg.apex_public_mode,
                     "llm_provider": cfg.llm_provider,
                     "workspace_root": str(cfg.resolved_workspace_root),
                 }
@@ -87,14 +97,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     application.state.settings = cfg
+    limiter = SlidingWindowLimiter()
 
     application.add_middleware(
         CORSMiddleware,
         allow_origins=cfg.cors_origins_list,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Content-Type", "Authorization", "X-Request-ID", "Idempotency-Key"],
-        expose_headers=["X-Request-ID", "Content-Disposition"],
+        allow_headers=[
+            "Content-Type",
+            "Authorization",
+            "X-Request-ID",
+            "Idempotency-Key",
+            SESSION_HEADER,
+            BYOK_GEMINI_HEADER,
+        ],
+        expose_headers=["X-Request-ID", "Content-Disposition", "X-Apex-Public-Mode"],
     )
 
     @application.middleware("http")
@@ -104,6 +122,34 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     ) -> Response:
         request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex
         start = time.perf_counter()
+
+        if cfg.apex_public_mode and request.method != "OPTIONS" and request.url.path != "/health":
+            rkey = client_rate_key(request)
+            path = request.url.path
+            if path.endswith("/dashboard/generate") or path.endswith("/chat"):
+                bucket, limit = f"ai:{rkey}", cfg.apex_public_ai_per_min
+            elif path.endswith("/workspaces/upload") or "/workspaces/samples/" in path:
+                bucket, limit = f"up:{rkey}", cfg.apex_public_upload_per_min
+            else:
+                bucket, limit = f"gen:{rkey}", cfg.apex_public_rate_per_min
+            allowed, retry_after = limiter.allow(bucket, limit=limit)
+            if not allowed:
+                return JSONResponse(
+                    status_code=429,
+                    content={
+                        "error": {
+                            "code": "rate_limited",
+                            "message": "Rate limit exceeded. Please wait briefly and retry.",
+                            "request_id": request_id,
+                        }
+                    },
+                    headers={
+                        "X-Request-ID": request_id,
+                        "Retry-After": str(retry_after),
+                        "X-Apex-Public-Mode": "true",
+                    },
+                )
+
         try:
             response = await call_next(request)
         except Exception:
@@ -133,6 +179,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         elapsed_ms = round((time.perf_counter() - start) * 1000.0, 2)
         response.headers["X-Request-ID"] = request_id
+        response.headers["X-Apex-Public-Mode"] = "true" if cfg.apex_public_mode else "false"
         logger.info(
             "http_request_completed",
             extra={

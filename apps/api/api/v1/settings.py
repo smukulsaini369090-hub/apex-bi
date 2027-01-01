@@ -27,6 +27,7 @@ from contracts.models import (
 )
 from core.config import Settings
 from core.logging import redact_text
+from core.public_mode import PublicModeForbiddenError
 from engine.errors import InvalidRequestError
 
 logger = logging.getLogger("apex_bi.api.settings")
@@ -586,6 +587,11 @@ async def update_ai_settings(
 ) -> AISettingsStatus:
     """Persist runtime AI settings atomically and hot-reload immediately."""
     cfg = _get_settings(request)
+    if cfg.apex_public_mode:
+        raise PublicModeForbiddenError(
+            "Saving server-wide API keys is disabled in public mode. "
+            "Paste your key in the browser tab to use it ephemerally via X-Apex-Gemini-Key."
+        )
     status = save_ai_settings(
         cfg,
         provider=body.provider,
@@ -613,7 +619,12 @@ async def update_ai_settings(
 @router.delete("/ai", response_model=AISettingsStatus)
 async def disconnect_ai_settings(request: Request) -> AISettingsStatus:
     """Delete frontend-saved AI settings and revert to .env or Offline Analytics Mode."""
-    status = delete_ai_settings(_get_settings(request))
+    cfg = _get_settings(request)
+    if cfg.apex_public_mode:
+        raise PublicModeForbiddenError(
+            "Disconnecting server-wide AI settings is disabled in public mode."
+        )
+    status = delete_ai_settings(cfg)
     logger.info(
         "ai_settings_disconnected",
         extra={"fields": {"fallback_source": status.source, "provider": status.provider}},

@@ -19,6 +19,7 @@ from contracts.models import (
     SimulationResult,
 )
 from core.config import Settings
+from core.public_mode import resolve_workspace_root
 from engine.anomalies import (
     AnomalyGranularity,
     attribute_anomaly_root_cause,
@@ -115,7 +116,7 @@ async def forecast_metric(
 ) -> ForecastResult:
     """Run deterministic forecasting with zero-leakage holdout backtesting."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     return await asyncio.to_thread(
         run_time_series_forecast,
         paths,
@@ -135,7 +136,7 @@ async def find_anomalies(
 ) -> AnomaliesResponse:
     """Detect univariate MAD z-score or multivariate Isolation Forest anomalies."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     anomalies, lineage = await asyncio.to_thread(
         detect_anomalies,
         paths,
@@ -167,7 +168,7 @@ async def anomaly_root_cause(
 ) -> AnomalyRootCauseResponse:
     """Decompose an anomalous time bucket against its immediately preceding period."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     rc = await asyncio.to_thread(
         attribute_anomaly_root_cause,
         paths,
@@ -201,7 +202,7 @@ async def simulate_scenario(
 ) -> SimulationResult:
     """Run real-time What-If simulation using exact algebraic or empirical elasticity math."""
     cfg = _get_settings(request)
-    paths = WorkspacePaths.for_workspace(cfg.resolved_workspace_root, workspace_id)
+    paths = WorkspacePaths.for_workspace(resolve_workspace_root(request, cfg), workspace_id)
     return await asyncio.to_thread(
         run_what_if_simulation,
         paths,

@@ -1,4 +1,5 @@
 import type { GlobalFilter } from "@apex-bi/contracts";
+import { buildApiHeaders } from "./runtimeConfig";
 import {
   ApiErrorEnvelopeSchema,
   parseCopilotSSEEvent,
@@ -80,7 +81,7 @@ export async function streamDashboardGenerate(
 
   const response = await fetch(url, {
     method: "POST",
-    headers: { Accept: "text/event-stream" },
+    headers: { Accept: "text/event-stream", ...buildApiHeaders(true) },
     cache: "no-store",
     ...(options.signal ? { signal: options.signal } : {}),
   });
@@ -163,6 +164,7 @@ export async function streamCopilotChat(options: StreamCopilotOptions): Promise<
     headers: {
       "Content-Type": "application/json",
       Accept: "text/event-stream",
+      ...buildApiHeaders(true),
     },
     body: JSON.stringify({
       message: options.message,
