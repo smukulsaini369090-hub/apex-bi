@@ -15,9 +15,13 @@ if (-not (Get-Command hf -ErrorAction SilentlyContinue)) {
 }
 
 Write-Host "[APEX BI] Checking Hugging Face login..."
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
 $whoami = hf auth whoami 2>&1
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "[APEX BI] Not logged in yet. Run: hf auth login" -ForegroundColor Yellow
+$whoamiExit = $LASTEXITCODE
+$ErrorActionPreference = $prevEap
+if ($whoamiExit -ne 0) {
+    Write-Host "[APEX BI] Not logged in yet. Run: hf auth login (choose 'Enter a token')." -ForegroundColor Yellow
     exit 1
 }
 $hfUser = ($whoami | Where-Object { $_ -notmatch '^Hint:|^To update,' } | Select-Object -First 1).ToString().Trim()

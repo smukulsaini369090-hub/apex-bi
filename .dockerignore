@@ -11,7 +11,7 @@ apps/api/.venv
 __pycache__
 *.pyc
 data/workspaces
-data/benchmarks
+data/benchmarks/stress_*
 .pytest_cache
 .ruff_cache
 test-results
